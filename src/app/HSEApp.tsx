@@ -22,6 +22,7 @@ import { EprModule } from "../epr/EprModule.tsx";
 import { DocsModule } from "../docs/DocsModule.tsx";
 import { BvmtModule } from "../bvmt/BvmtModule.tsx";
 import { KtmtModule } from "../ktmt/KtmtModule.tsx";
+import { CollectModule } from "../collect/CollectModule.tsx";
 import { ProductionModule } from "../prod/ProductionModule.tsx";
 import { AMBIENT_POINTS, AMBIENT_LIMIT_1H, AMBIENT_ISSUES, backgroundPreset, KKXQ_SNN } from "../data/ambient";
 import { SESSIONS, TRAINEES } from "../data/training2026";
@@ -2698,6 +2699,7 @@ const NAV_GROUPS = [
       { id:"prod",       icon:"📊", label:"Sản Xuất · Ca Chạy 2026" },
       { id:"bvmt",       icon:"📝", label:"Báo Cáo BVMT 2024–2025" },
       { id:"ktmt",       icon:"🔎", label:"Kiểm Toán Môi Trường" },
+      { id:"collect",    icon:"📡", label:"Nhập Liệu · IoT" },
       { id:"docs",       icon:"📚", label:"Văn Bản · Quy Định" },
       { id:"waste",      icon:"🗑", label:"Chất Thải" },
       { id:"isoforms",   icon:"📋", label:"Biểu Mẫu ISO 14001" },
@@ -2838,6 +2840,7 @@ function AppInner() {
       case "docs":        return <DocsModule/>;
       case "bvmt":        return <BvmtModule/>;
       case "ktmt":        return <KtmtModule/>;
+      case "collect":     return <CollectModule/>;
       case "prod":        return <ProductionModule/>;
       case "wallet":      return <WalletModule setActive={setActive}/>;
       case "induction":   return <InductionModule setActive={setActive}/>;

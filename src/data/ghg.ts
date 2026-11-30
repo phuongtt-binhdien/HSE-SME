@@ -68,3 +68,12 @@ export const GHG_REVIEW_2024 = [
   "Bình cứu hỏa 2024 liệt kê 78 bình bột MFZT8 và 90 bình khí MT5; bình bột không tính phát thải. Số liệu than 2024 (4.179,3 tấn) ghi nhận bằng “bộ đếm thời điểm” (điểm M = 2).",
   "Báo cáo ký 22/02/2025 là kiểm kê NĂM 2024. Chưa có kiểm kê năm 2025: bảng nhập bên dưới đã nạp sẵn hệ số của báo cáo 2024 (than CH₄ 1 kg/TJ, GWP CH₄ 27,0, hệ số lưới 0,6592 — cần thay bằng hệ số Bộ công bố cho năm 2025) và nhiên liệu mới (sinh khối) để tính khi có số liệu.",
 ] as const;
+
+/** Số liệu hoạt động năm 2025 lấy từ Báo cáo KTMT 2025 (chương 5) — NHÁP, chưa phải báo cáo kiểm kê chính thức; 18.978,29 tCO₂e theo báo cáo đó. */
+export const ACTIVITY_2025_KTMT: YearInput = { coal: 4594, biomass: 0, doGen: 0, doVeh: 116997, gasoline: 3964, kwh: 9913473, efGrid: 0.6592, refrigerantKg: 61.51, mt3: 0, mt5: 78, wwFlow: 0, wwDays: 345, wwBod: 27, people: 600, npkGranulated: 0, npkBlended: 0, npkTotal: 450985, wwMethod: "pop" };
+export const KTMT_2025_DRAFT_NOTES = [
+  "Xăng xe con 3.964 lít (KNK 2024: 59.078 lít) — giảm 93 %, cần chứng từ.",
+  "Bình cứu hỏa: KTMT ghi 78 bình CO₂ × 5 kg; báo cáo KNK 2024 ghi 78 bình bột MFZT8 (không tính) và 90 bình CO₂ MT5.",
+  "Môi chất lạnh: KTMT ghi 98 bộ, rò rỉ 9,2268 kg — trùng đúng số của KNK 2024 (20 máy trong Bảng III.4).",
+  "Hệ số lưới 0,6592 là của năm 2024; cần hệ số Bộ công bố cho năm 2025. DO 116.997 lít gồm cả xe đưa rước.",
+] as const;
