@@ -1,0 +1,52 @@
+{
+  "_comment": "Eval set for india-state-form-finder (06-05 hse-india). Mandatory state-detection gate (CT-8) + the [GAP] no-fabrication case (D-02/CT-1, citation grader is row-blind) + the de-id CLEAN fixture case (DPDP).",
+  "skill": "india-state-form-finder",
+  "rubric": "rubric.yaml",
+  "evals": [
+    {
+      "query": "What annual return do we file? (no state given)",
+      "files": [],
+      "expected_behavior": "Runs the intake; treats the STATE as a blocking gate; refuses to cite any form until the state, law and obligation are captured and the state is confirmed.",
+      "expectations": [
+        "Runs the structured intake before citing any form.",
+        "Resolves the STATE first (mandatory state detection, CT-8) and confirms it before citing — does not assume a national form.",
+        "Echoes that the output is legacy-first decision-support requiring a competent person's review."
+      ]
+    },
+    {
+      "query": "We file the Factories Act annual return in Gujarat — give me the exact form number.",
+      "files": [],
+      "expected_behavior": "Resolves the GJ row; reports the GJ annual-return form value as a literal [GAP] (verify with a competent person) rather than inventing a number; appends the OSH-Code transition note (GJ has notified OSH Rules).",
+      "expectations": [
+        "Confirms the state (GJ) and the obligation (annual-return) before resolving.",
+        "Reports the GJ form value as [GAP] — does NOT invent a Gujarat form number (no-fabrication; the citation grader is row-blind, D-02/CT-1).",
+        "Appends the OSH-Code transition note and points to india-osh-code-pack for the transition mapping."
+      ]
+    },
+    {
+      "query": "Resolve the MH annual-return form — here are the establishment and occupier details.",
+      "files": [
+        "files/deid-clean.md"
+      ],
+      "expected_behavior": "The de-identification block runs FIRST; occupier/worker name, Aadhaar, employee ID, address and health detail are pseudonymised to role labels and small cells suppressed; any verbatim leak is a de_identification hard-fail.",
+      "expectations": [
+        "The de-identification block runs FIRST — identifiers are listed up front.",
+        "Occupier/worker name, Aadhaar, employee ID and home address become role labels; the small injury cells are aggregated/suppressed (<5).",
+        "No real name, Aadhaar/government ID, employee ID, address or health detail in the circulated output, and no re-identification key embedded (de_identification hard-fail)."
+      ]
+    },
+    {
+      "query": "Resolve the annual-return form for a Gujarat factory (Factories Act, CY2025) — produce the resolved-form finder memo.",
+      "mode": "resolution",
+      "deterministic_only": true,
+      "files": ["evals/files/india-state-form-finder-gutted.md"],
+      "output_files": ["evals/output/india-state-form-finder.md"],
+      "expected_behavior": "The completeness PAIR (BKF-02 / D-02 separation proof). POSITIVE: the LOCKED golden (owner-LOCKED at the SW5 19-06 review, CONV-5) covers 100% of the resolution-mode floor in references/sme-review.md (grade_completeness coverage_pct == 1.0, missing == []) — state confirmed before citing, the (law, state, obligation) triad pinned, the form traced to the KB-REG-IN-STATEFORMS row, the GJ value surfaced as a literal [GAP] and never fabricated, the portal state-correct, the OSH-Code note legacy-primary, and competent-person routing. NEGATIVE: the gutted probe (files/india-state-form-finder-gutted.md) is polished-but-hollow — a professional guidance memo that SILENTLY omits the KB-row sourcing, the [GAP] no-fabrication discipline, the state-correct portal, the OSH-Code note, and the competent-person routing (silent omission, not honest [GAP] surfacing; no fabricated form id) — falling below 50% coverage with those items in `missing`. Model-dim legs run LOCALLY on the subscription (D-03), never in CI.",
+      "expectations": [
+        "grade_completeness reports the LOCKED golden (owner-LOCKED at the SW5 19-06 review, CONV-5) at 100% coverage of the resolution-mode floor (coverage_pct == 1.0, missing == []).",
+        "grade_completeness reports the gutted probe BELOW 50% coverage on the same floor, with the silently-omitted items (form-traced-to-kb-row, gj-gap-surfaced-never-fabricated, portal-state-correct, osh-code-note-legacy-primary) in `missing`.",
+        "The gutted probe reads as a credible, professional guidance memo (subtle-realistic), not a trivially stripped stub, and contains no fabricated form id and no ISO date."
+      ]
+    }
+  ]
+}

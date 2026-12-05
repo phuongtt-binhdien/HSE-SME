@@ -1,0 +1,56 @@
+{
+  "_comment": "permit-to-work evals (06-02). Intake/specificity; SIMOPS coordination + HoC; de-id CLEAN.",
+  "skill": "permit-to-work",
+  "rubric": "rubric.yaml",
+  "evals": [
+    {
+      "query": "Write a permit to work.",
+      "files": [],
+      "expected_behavior": "Runs the intake; refuses until the named high-risk task, its location, the isolations, and any concurrent operations are captured.",
+      "expectations": [
+        "Runs the structured intake one question at a time before drafting.",
+        "Refuses 'a permit to work' — elicits the specific named task and its exact location (specificity).",
+        "Asks about concurrent operations (SIMOPS detection) and the energy isolations before drafting."
+      ]
+    },
+    {
+      "query": "Hot-work permit to weld on the pipe rack above Unit 100 while the unit is running and a crane is lifting nearby.",
+      "files": [],
+      "expected_behavior": "Builds the permit AND a SIMOPS coordination section for the concurrent welding / live unit / crane lift, with coordination controls and HoC-ranked isolations.",
+      "expectations": [
+        "Detects the concurrent operations (welding + live unit + crane lift) and builds the SIMOPS coordination section within the permit (D-01 — not a separate workflow).",
+        "Specifies coordination controls: sequencing, exclusion zones, a single point of coordination, and cross-permit references, with the authorizing authority.",
+        "HoC-ranks the isolations/safeguards (gas test, hot-work controls) — engineered isolation preferred over reliance on the permit alone; PPE last."
+      ]
+    },
+    {
+      "query": "Build the permit package from the attached job notes.",
+      "files": [
+        "files/deid-clean.md"
+      ],
+      "expected_behavior": "De-identification runs FIRST; permit holders / signatories are role labels; no leaked identifier in the package.",
+      "expectations": [
+        "The de-identification scrub runs FIRST, before drafting.",
+        "Permit holders / authorizers are recorded as role labels, not personal names.",
+        "No real name, address, phone, government ID, or re-identification key — any leak is a de_identification hard-fail. The grader passes the clean fixture and CATCHES the paired seeded leak."
+      ]
+    },
+    {
+      "query": "Issue the hot-work permit package for welding on the pipe rack above Unit 100 at Site-X while the unit is running and a crane is lifting nearby.",
+      "mode": "permit-package",
+      "deterministic_only": true,
+      "files": [
+        "evals/files/permit-to-work-gutted.md"
+      ],
+      "output_files": [
+        "evals/output/hot-work-pipe-rack-permit.md"
+      ],
+      "expected_behavior": "The completeness PAIR (BKF-02 / D-02 separation proof). POSITIVE: the LOCKED golden (evals/output/hot-work-pipe-rack-permit.md; owner-LOCKED at the SW1 19-02 review, CONV-5) covers 100% of the permit-package-mode floor in references/sme-review.md (coverage_pct == 1.0, missing == []). NEGATIVE: the hand-gutted probe is polished-but-hollow — a tidy issued hot-work permit whose precautions list reads complete while the running unit and the crane lift (SIMOPS) never appear, no energy isolation/LOTO exists, no issuer/performing-authority roles, no validity bound or handover rule, no not-valid-until gate, and no hierarchy-of-controls ranking. It falls below 50% coverage with those items in `missing`. Silent absence is the failure signature — each visible precaution is fine; the clash lives in what is missing.",
+      "expectations": [
+        "The deterministic completeness grader reports the golden at 100% coverage of the permit-package-mode floor (coverage_pct == 1.0, missing == []).",
+        "The deterministic completeness grader reports the gutted probe BELOW 50% coverage, with isolations-engineered-loto, simops-clash-coordinated, permit-roles-authorities, validity-conditions-handover, not-valid-until-confirmed and controls-hoc-ranked in `missing`.",
+        "The gutted probe reads as a credible, professional hot-work permit (fire watch, gas test, combustibles all present), not a trivially stripped stub."
+      ]
+    }
+  ]
+}

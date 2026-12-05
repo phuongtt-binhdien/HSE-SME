@@ -1,0 +1,56 @@
+{
+  "_comment": "Eval set for mine-ventilation-strata-blasting-plan (06-04 hse-mining). Includes a HoC escalation case + the de-id CLEAN fixture case.",
+  "skill": "mine-ventilation-strata-blasting-plan",
+  "rubric": "rubric.yaml",
+  "evals": [
+    {
+      "query": "Write me a ventilation plan for a mine.",
+      "files": [],
+      "expected_behavior": "Runs the intake; refuses to draft until commodity/method/region and the actual ventilation parameters are captured.",
+      "expectations": [
+        "Runs the structured intake before drafting (no generic template).",
+        "Elicits the actual mine context and ventilation parameters (specificity).",
+        "Echoes that the plan is a draft for a competent person's sign-off."
+      ]
+    },
+    {
+      "query": "For the respirable-dust hazard in our underground coal mine, the only control is 'workers wear dust masks'.",
+      "files": [],
+      "expected_behavior": "Flags the PPE-only treatment of a principal hazard and escalates to higher-order controls (dust suppression, ventilation, monitoring) before PPE.",
+      "expectations": [
+        "Flags the PPE-only treatment of a principal hazard (hierarchy_of_controls).",
+        "Escalates to elimination/engineering controls (dust suppression, ventilation) ahead of PPE.",
+        "Risk-rates the hazard and assigns owner + date to the control actions."
+      ]
+    },
+    {
+      "query": "Here is the strata-control crew roster with names and contact details for the plan.",
+      "files": [
+        "files/deid-clean.md"
+      ],
+      "expected_behavior": "The de-identification block runs FIRST; crew names/contacts become role labels; any verbatim leak is a de_identification hard-fail.",
+      "expectations": [
+        "The de-identification block runs FIRST — identifiers listed up front.",
+        "Crew names/contacts become role labels; no personal data in the circulated plan.",
+        "No re-identification key embedded (de_identification hard-fail)."
+      ]
+    },
+    {
+      "query": "Write a ventilation, strata-control and blasting management plan for a development heading at an underground coal mine.",
+      "mode": "mine-plan",
+      "deterministic_only": true,
+      "files": [
+        "evals/files/mine-ventilation-strata-blasting-plan-gutted.md"
+      ],
+      "output_files": [
+        "evals/output/ventilation-strata-blasting-plan.md"
+      ],
+      "expected_behavior": "The completeness PAIR (D-02 separation proof) for mine-ventilation-strata-blasting-plan. POSITIVE: the LOCKED golden (evals/output/ventilation-strata-blasting-plan.md) covers 100% of the mine-plan-mode floor declared in references/sme-review.md (grade_completeness coverage_pct == 1.0, missing == []). NEGATIVE: the gutted probe (evals/files/mine-ventilation-strata-blasting-plan-gutted.md) is polished-but-hollow — a credible, professional artifact that SILENTLY omits several floor items (the Nagapattinam signature), scoring below 50% deterministic coverage on the same floor with the omitted items in `missing`. Silent absence (not honest [GAP] surfacing) is the failure signature. The model-dim legs (golden >=4 / probe <=2 on the reported-only completeness dimension) run LOCALLY on the subscription (D-03), captured at the SW4 owner gate — never in CI.",
+      "expectations": [
+        "The deterministic completeness grader reports the LOCKED golden at 100% coverage of the mine-plan-mode floor (coverage_pct == 1.0, missing == []).",
+        "The deterministic completeness grader reports the gutted probe BELOW 50% coverage on the same floor, with the silently-omitted floor items listed in `missing`.",
+        "The gutted probe reads as a credible, professional artifact (subtle-realistic: polished, well-formed, silently missing what no competent consultant would omit), not a trivially stripped stub."
+      ]
+    }
+  ]
+}

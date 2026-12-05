@@ -1,0 +1,1349 @@
+{
+  "skills": {
+    "agent-browser": {
+      "commit": "0d418bb0eb2a9b581670bd6ac69f1d0d5e237554",
+      "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github"
+    },
+    "agent-cost-report": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "e0ec8a8c1ddd74d7ef471a3cd02db32dc879a613cb3b506a702abc2a56dfefbd",
+      "skillPath": "plugin/skills/agent-cost-report/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "arc-flash-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "7533bb0fa11a2a0a18049e2739d90d62eeed0a21290fcd4f28ea024dbb484bc4",
+      "skillPath": "skills/arc-flash-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-change-safety-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "6ced8bf69f738d5fda2c65a77ffe511a57c6c48d8aa3c71fbdd445c11e16048e",
+      "skillPath": "skills/aviation-change-safety-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-confidential-reporting": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "12cc28f98763857ebf9bd486d592fb5dff846744c15ab6ccbe1a6afaf7f16fa9",
+      "skillPath": "skills/aviation-confidential-reporting/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-fdm-foqa-analysis": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "fe5a8efc9c210e9d62a297f56594b9d246d8088e9716bd1d7a9deff7af671b39",
+      "skillPath": "skills/aviation-fdm-foqa-analysis/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-hazard-register": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "885341020934aef96710dd08d5bbc11621648e622e8e56e24a965f012f7c0052",
+      "skillPath": "skills/aviation-hazard-register/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-just-culture-policy": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "7c958485ebd24f0040d7c85a9ece6bd7c9deb20cb2aefb846031f7cac9ecb01e",
+      "skillPath": "skills/aviation-just-culture-policy/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-sms-builder": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "ff995ef7782d12682c996e64131ed9cd9005112caab5b6735641b62b4b3af059",
+      "skillPath": "skills/aviation-sms-builder/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-spi-spt-framework": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "764e6c55e5f552bfa5db56019cdd08a1134dcfa7950d3ad8f7a78343d4635e04",
+      "skillPath": "skills/aviation-spi-spt-framework/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "aviation-srb-minutes": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "8135d9cf4f2dd8d061fe9ac203e2be4506d30b8ee0cf3e1fd36623660d568091",
+      "skillPath": "skills/aviation-srb-minutes/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "babysit": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "407cb3f1ddfb19e3f841e9353393f9f08e63708c369d2270967aec1952ae7836",
+      "skillPath": "plugin/skills/babysit/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "backup-setup": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "9c69435fcf8f3614afed5bf6911ab3a811a0d0cafd46132d4cd58704824bfecd",
+      "skillPath": "plugin/skills/backup-setup/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "bbs-program-designer": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "a179290af9d6a19dc9478705b2d186ee9b5b3c76e4235c3cb643f70149fdd581",
+      "skillPath": "skills/bbs-program-designer/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "board-safety-report": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "80de7391ad319f7d299864e3b7de7caa62d5c88ec33f9030c6f4d8de31d8e42c",
+      "skillPath": "skills/board-safety-report/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "bocw-compliance": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "a795c7a3a02680d779f780abdbe13c74492ab6cd107b41e2d55210b9a276b98c",
+      "skillPath": "skills/bocw-compliance/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "bowtie-builder": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "345ca8ba1824e0b4a89ae2917156761388ebc034194999ad917869199c716b93",
+      "skillPath": "skills/bowtie-builder/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "brainstorming": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "build": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "005afbc5fceca5d35be1f8bccfe10e8610e35b4a32e27433636c4fac6293ca60",
+      "skillPath": "plugin/skills/build/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "build-and-release": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "af754b5f1dfc0ac4f0e33f52209bde8326c5e7fb4d3d1d629b77e882abd0bb08",
+      "skillPath": "plugin/skills/build-and-release/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "business-continuity-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "de13e16c2cff34f301f3ddf86d7beb71be36b51baffda07b05d9ad0927feccf0",
+      "skillPath": "skills/business-continuity-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "capa-manager": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "b5e1e9901e24954704491af46d200374ea8c5d1858bafaaf75c715c13e4e1740",
+      "skillPath": "skills/capa-manager/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "cavecrew": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "55bbb33aeafb1281bb668a9f1372823ab04713b57de4a1f27e39cb84c8cfac63",
+      "skillPath": "skills/cavecrew/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-commit": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "2c1472fb59eedd3cfba0b6512dc470a00287343ade421db55c21a6fb52afbe86",
+      "skillPath": "skills/caveman-commit/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-compress": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "fe66a5fe14b80da85b027dcefccf5618aa5cf84ec2c21b7b1e454c489618c259",
+      "skillPath": "skills/caveman-compress/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-discover": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "6f0f9bc37b6c5c8c7944a57f6e671ff3b6e58a9ca7ef1557a93b19645a5f1191",
+      "skillPath": "skills/caveman-discover/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-evidence-review": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "cd258392c713b9cf77d2dd92f1a407a7dccaa54ced28c92192e67d76a0cfe9c6",
+      "skillPath": "skills/caveman-evidence-review/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-explore": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "c92c60cb115fbb81d7ffae57d6568681e21fc4076bfa32ab913cb42acee8debd",
+      "skillPath": "skills/caveman-explore/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-help": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "6a3e3d37fa03b4aa0622a6aec14446a243619c1539ad419e065dc8b1cd70aacd",
+      "skillPath": "skills/caveman-help/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-learn": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "77e417b4715bd0763897b70ea529d4363845cff02a222a44aa2a3b5ed19d08bb",
+      "skillPath": "skills/caveman-learn/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-manage": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "2dd0ef43e4a5412913967513a494c2db2219fa34630378730409205f3a0b883a",
+      "skillPath": "skills/caveman-manage/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-optimize": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "dc5eb46a2918c7250a069b1bcda3c5f385715801d42c317c251ba5208ccd685e",
+      "skillPath": "skills/caveman-optimize/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-review": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "c55908f8ee0dca0e59690e939dfd4a877bd9361897ae5fced096274a77509154",
+      "skillPath": "skills/caveman-review/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-setup": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "e0fe84073dee9da687de4b1fc27a5bd06601c2bfb9bcb71121e60e55f32ac7e4",
+      "skillPath": "skills/caveman-setup/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "caveman-stats": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "d251db3bb634d4359fd378ff0e09df17681cf304929bcc3b88d3a25553c32ba2",
+      "skillPath": "skills/caveman-stats/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "ccs-align": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "eee90c938de0d0c0c53bc7ea42f0eef7ed3f6b42afeade3b8fa5cf785cb7bfdb",
+      "skillPath": "plugin/skills/ccs-align/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "chemical-exposure-register": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "c6c1828e1ef7f416b80e5836895580f2ff5b993cba73b50bb68cf319bc40163c",
+      "skillPath": "skills/chemical-exposure-register/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "chemical-transport-safety": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "423f11d63d990527bf5abd0f6b3e941acb6ed77076af18e14346e171abb17ee9",
+      "skillPath": "skills/chemical-transport-safety/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "childhood": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "8f5694e9f9a83b63c4b834fef58593790335e13f0baaed25690704f7c09bee4a",
+      "skillPath": "plugin/skills/childhood/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "cloud-sync": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "d47dc9f776c7de56a75f51c3a6357d6274274207fc3edc87e752b58b13b15b8c",
+      "skillPath": "plugin/skills/cloud-sync/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "comah-safety-report-assistant": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "728f01688e2ae9a962aef21d988847bde91d2c7ebfeb63d5b8293170ccb33de0",
+      "skillPath": "skills/comah-safety-report-assistant/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "community-sweep": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "265e8689283cab3d14c57a63a4fb6b8cfa47211262d197cbad20549395cffb06",
+      "skillPath": ".claude/skills/community-sweep/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "construction-phase-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "75136d5217b2dffe0640de39ccd5b7f0a96a91725c31553b0eb6ad3dcf30c06a",
+      "skillPath": "skills/construction-phase-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "contractor-prequalification": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "c85f1d3aa2db4d341ab766d3a2b3eb44fc54117affae95f4b827f9144f36cab0",
+      "skillPath": "skills/contractor-prequalification/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "design-is": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "922a541a777b5a1f9ae8b733cdc504106625d6bf21d8490d51f72d4e96b40850",
+      "skillPath": "plugin/skills/design-is/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "dgms-statutory-pack": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "3e3e031667448459fb6a46766b21e38d2b3918d61e0f9d9cea68547535888e7e",
+      "skillPath": "skills/dgms-statutory-pack/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "diagnosing-superpowers": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "44d0295c3d59d6418f80c96e40d8e7b7ece99513ab6e63e5d04b1cf87cc5bbab",
+      "skillPath": "skills/diagnosing-superpowers/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "dispatching-parallel-agents": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "d799e464fdfb0edc80b3b7ad7cce03e64ee07fc5db231c988688a81438503659",
+      "skillPath": "skills/dispatching-parallel-agents/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "do": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "4e2b51239a8c93681b77082d6bd516cde0c268a8a395b4ffc4f4385c94a46a1f",
+      "skillPath": "plugin/skills/do/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "driver-fatigue-management": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "139328e9149059823914f91d5047bb705a5d24cd9dc91e5a350fc33314d2dc8c",
+      "skillPath": "skills/driver-fatigue-management/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "dropped-objects-prevention": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "73c478e484c1baaefe9b83045097d210921857096dedeabafe29c9dd56d8baf6",
+      "skillPath": "skills/dropped-objects-prevention/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "electrical-permit-switching-program": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "eec639215a140413e4c81e6f3add09fdce669107095bb3e271c9978e0879dcfb",
+      "skillPath": "skills/electrical-permit-switching-program/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "emergency-response-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "a7e2b51c39d80a8e0190dd9db69456802900cb2ddd6dfd01b526dd8f1d5a8f94",
+      "skillPath": "skills/emergency-response-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "ergonomics-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "a0e7737d33415983e25746e2da039525b56b9f1e4d8559dc990451c4e23b021e",
+      "skillPath": "skills/ergonomics-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "executing-plans": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "58b364f6e3f64602c7cfd0b34ceaad9de95d41fe7e4b46b274843ba19fc01ccc",
+      "skillPath": "skills/executing-plans/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "factories-act-returns": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "29f399d3ff11104141596bc38c959efc4a5a37c2491d2f5903d4ebadfd22c21e",
+      "skillPath": "skills/factories-act-returns/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "finishing-a-development-branch": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "7e24d821d45b8f10773edd9f1a4be2fac90eedae4f8fc8e70e34e27e44d3f3c0",
+      "skillPath": "skills/finishing-a-development-branch/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "founder-board": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "b0aa6ac77be7fec7c4c09ec2c7ed31bbc8010948fe2767044e94635196e45895",
+      "skillPath": "skills/founder-board/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-brand": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "9917cf384bfa110cff4ff6182e3578122875d91a7f32e660f304c2fbb789d181",
+      "skillPath": "skills/founder-brand/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-cfo": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "08f6d7982d23bfaad8b8819b60e803c8a381e8e21d873ac6ed2932f67c73650e",
+      "skillPath": "skills/founder-cfo/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-competitors": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "4778594e4783e6c518a6a72e0577d246625e1fc721bd9496fa6509e355fb1472",
+      "skillPath": "skills/founder-competitors/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-consumer": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "937e528ef60d676ffc4815a0d2a16f61d7466f12e4eb22bb141089d139259210",
+      "skillPath": "skills/founder-consumer/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-launch": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "76849d7ac02fe52456e9a83e6d10daece5163d0604cc88944d26cf4c7b9e7d79",
+      "skillPath": "skills/founder-launch/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-marketing": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "e5a67a31b0534f135e157a932cdad071deb47a4339a60c64f160bd4757edb272",
+      "skillPath": "skills/founder-marketing/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-offer": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "59dcc8f73436cadaa05d40f2910e77b963d313fca63e298f264b2cc441718301",
+      "skillPath": "skills/founder-offer/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-ops": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "846faf5027911d56cc9f2d778707fdc02dde99da3db1709a6aa45b9d3c32772b",
+      "skillPath": "skills/founder-ops/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-plan": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "7fb705d5ff7b2382c524765bc6817f3bb5e8521c1c68007b0f4546b387adbd33",
+      "skillPath": "skills/founder-plan/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "founder-pricing": {
+      "commit": "fd9385b0cfe1b96bebce3898fbd506d73eff5a9d",
+      "computedHash": "d35ea39a7dcb727d52a77f8a85ddf4596630088ae2cf9ae5e47fcf5759f0d0d5",
+      "skillPath": "skills/founder-pricing/SKILL.md",
+      "source": "jakeschincariol/founder-skill",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "ghs-classification-sds-author": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "7aa6eb78a0c00e6efeb81ce9f830f966cd6559d1d1c21dcfa88c9f7df7ae94c1",
+      "skillPath": "skills/ghs-classification-sds-author/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-frameworks": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "25f2f1f85c3d7a6431623c50e894af58213cc96d4e6660564be80ca011b883f6",
+      "skillPath": "skills/gsap-frameworks/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-performance": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-plugins": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "328b52a98e9704c0349ba2cee23a6a92376c06b6b1fd3e60e5c20395b55e25e8",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-react": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-timeline": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "622140f48b7aa6bcf2f4d4c050b8fa20effa533688a1650854f5ffc1be169a0b",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-utils": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "d05b56284eea0118d481b8c673aff27cae66199282995bfe78315785f561002d",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gstack": {
+      "commit": "a67d9533bc0338ed088689bb6b41354887f45488",
+      "computedHash": "0baaa2147a4e173689f462c9308155b4d6e52c3460db71b9755e509d5cfc3fe3",
+      "skillPath": "SKILL.md",
+      "source": "garrytan/gstack",
+      "sourceType": "github"
+    },
+    "handoff": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "47d7554158445b2469fed73e6402c8f0752d5e24eaf84b112850a12cb3c10c48",
+      "skillPath": "plugin/skills/handoff/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "hazid-facilitator": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "1de9af53bb1c90d1b558fed330ab84b4551b3b7fb49011011c7c5eaa89f6ce3f",
+      "skillPath": "skills/hazid-facilitator/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "hazop-facilitator": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "07e4391b2a93ced0155a4c16900e8c8a9d8c521cc9ce9d284ea9e26d3a9fdc6b",
+      "skillPath": "skills/hazop-facilitator/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "health-risk-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "2dc9c0cee9646c30d428fb89e7a79d176fc90c6b1eef31028fae93694eda770c",
+      "skillPath": "skills/health-risk-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "health-safety-file": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "8585ea12bfa26cba6d166472d74ee42978b5f08525c3745b5b2400a17d8013c7",
+      "skillPath": "skills/health-safety-file/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "how-it-works": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "eb059548a77f80d5a159862184e0a8edd372c462a203114a8ad76a92d64d7546",
+      "skillPath": "plugin/skills/how-it-works/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "hse-annual-esg-report": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "c1f5646a377cfbf9ba8735804a0f15f6fe10ee2327a456eac7f0a76f556959b1",
+      "skillPath": "skills/hse-annual-esg-report/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "hse-policy-generator": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "cd38d21934446f5318f493e9e91307d74be44e0a1f8c629409639508b8789ead",
+      "skillPath": "skills/hse-policy-generator/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "hse-skill-forge": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "a6ba24cec7249db761db25ea9cc44f2fa07709dc050eafd6d123559a7b038040",
+      "skillPath": "skills/hse-skill-forge/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "icmm-critical-control-management": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "4a3d0f1578594879d77d032170e5fa9d660865fa1201717020944cd7ba8f1356",
+      "skillPath": "skills/icmm-critical-control-management/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "incident-investigation": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "b830f66fa07c896015022d072388fc3caf4433fa518fce410ef51e14ad7c84d1",
+      "skillPath": "skills/incident-investigation/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "incident-rate-calculator": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "e148d2410bb2cecc6300e772432d56e96203123cec53c52e2588240e3020bd58",
+      "skillPath": "skills/incident-rate-calculator/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "india-accident-notice": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "b235c508b07016d71cedc6c4ebdb2dec14a99df579cbc2b921065fec125e24a4",
+      "skillPath": "skills/india-accident-notice/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "india-msihc-mah-pack": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "f0aed61600e512f9a64abc15abe06a7075359ee9f58204f62e84ea2cd71c3065",
+      "skillPath": "skills/india-msihc-mah-pack/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "india-osh-code-pack": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "f9285c0c87527179ba233ba3cc0e9385bbf0d6db2c3b35d48bf8aaa3a5fa7607",
+      "skillPath": "skills/india-osh-code-pack/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "india-state-form-finder": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "ae57576b5c270077373dfe299562ecc484c5c9ce7f870897f8e6decec07db7c1",
+      "skillPath": "skills/india-state-form-finder/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "induction-pack": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "72a0d229bf81c9cd3eaae3d9fcf549c8a485cf01a92f1d551c576ed0c6eb676e",
+      "skillPath": "skills/induction-pack/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "infection-control-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "468b4f6316873780c9dcc3621e801af5c9a87a747d9cdcba136dab5e17d4edbf",
+      "skillPath": "skills/infection-control-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "investigate-first": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "129b1eba6d106c1d095baefd30578c6303b93119fcd21bd5583ebd34592f3acc",
+      "skillPath": "skills/investigate-first/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "iso45001-gap-analysis": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "49c4a62c245bbbc471c6f6422359a028fb13ff18a15ad42d4c19b093b6a91144",
+      "skillPath": "skills/iso45001-gap-analysis/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "job-safety-analysis": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "6aab1bf5c7037fb6487f2ca4973c2e2f084901b613ebcb38adca0e41af58154c",
+      "skillPath": "skills/job-safety-analysis/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "knowledge-agent": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "3425e562e1e6817e0c70f19691d77a37846bb7990e390b6ca803dbfb80abb0de",
+      "skillPath": "plugin/skills/knowledge-agent/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "lab-biosafety-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "771c2711616e6bbe86a216c0015051b7acd9b75bc3919968768ec518b930f047",
+      "skillPath": "skills/lab-biosafety-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "leading-lagging-kpi-framework": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "768b4a401e0beba7fe79d6cff2be7fe9d0f472cd2d6ab75467d625c4c74906d0",
+      "skillPath": "skills/leading-lagging-kpi-framework/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "lean-build": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "aee8fbb86c5e1e5066089293423f71dd6a87ab37486c360cd4488ef2fe96c7a7",
+      "skillPath": "skills/lean-build/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "learn-codebase": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "0dd06e52864fa37dda04718f7b14e99a52c22d59bb3bd4fd25fdbe48a96d045b",
+      "skillPath": "plugin/skills/learn-codebase/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "legal-compliance-register": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "d70b62a394531187cdcf701626734ab1f33bc44e110d2f61f26a5ec715af347d",
+      "skillPath": "skills/legal-compliance-register/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "level-crossing-track-worker-safety": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "ff1e0df270dce7c6b7d8747386305d96abe29e71fba67ee25b5c5e772abaefe4",
+      "skillPath": "skills/level-crossing-track-worker-safety/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "lift-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "ae324f253a5d54610bdd24f63c736c47523cd07fa2efae44029314ab5dfab925",
+      "skillPath": "skills/lift-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "live-working-risk-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "e72ec57919dcc83e80997979058f2b09e94a1c08072e11037fa6b8050708193d",
+      "skillPath": "skills/live-working-risk-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "lone-working-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "cc95a7bc63c41424e036f913fee2e385c056bdde4bcf5afb97d792578e281c95",
+      "skillPath": "skills/lone-working-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "lopa-worksheet": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "e12baccd6d2cd65a2c37174208acfb0763da340b612de4469f8481d4cee894bb",
+      "skillPath": "skills/lopa-worksheet/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "machine-guarding-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "d50183d5402971cf6129e8e41d8f3f110b23fc4f53903e770d08816c2a2bc0db",
+      "skillPath": "skills/machine-guarding-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "make-plan": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "c76ca979e4a429b5265d005fb124683b019f0cd92c697eee66d9228c53ed8f86",
+      "skillPath": "plugin/skills/make-plan/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "management-of-change": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "9dec9ee3ae997af6f350adab2ecd26dc3cd415c8c5c84eada1ba843b553ae3ea",
+      "skillPath": "skills/management-of-change/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "marine-emergency-response": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "a978d7511e219a0b2efc3e44a3d55daf741df340a3ef8abaa8d67f930d009be1",
+      "skillPath": "skills/marine-emergency-response/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "markitdown": {
+      "commit": "636c32b59ff534766e59343ac8d4698ab6facba4",
+      "computedHash": "201a743fddc1522319ece51afd94fbfe890dc7b623b392e571b6515ed545da12",
+      "skillPath": "skills/markitdown/SKILL.md",
+      "source": "coroboros/agent-skills",
+      "sourceType": "github"
+    },
+    "mechanical-integrity": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "9ba549dc9661b6f9bcecfd4f55ea7dbb16402dfbfbd9fb03f0a7fd536224ad59",
+      "skillPath": "skills/mechanical-integrity/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "megacave": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "d38301dd11ffdbf9c876cb5a15ff245a31fe7806a29f7800e7fbe44fc306fd62",
+      "skillPath": "skills/megacave/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "mem-search": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "65e79f9c473a80f8116f4b3de94c679cfe503580a63af2a1b298d348f9f17a34",
+      "skillPath": "plugin/skills/mem-search/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "mem-setup": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "5fe98a67c949f293b40129f37a8b0b9ba47493f8f989ba9f8194df520f2a5129",
+      "skillPath": "cowork/skills/mem-setup/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "migration": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "e7c6efc84ff8f85d0242e7f29f51c09fd333c294cc3123ef8ee4b2aca2a93192",
+      "skillPath": "skills/migration/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "mine-incident-investigation": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "e0701f34ea6cd467163795df17fbb1edaa517d2dc55431ef4d66df9efde25a53",
+      "skillPath": "skills/mine-incident-investigation/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "mine-rescue-erp": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "d19177ebb16bb712a4a3c29e6695b2a000a1f5671dea3f33d31a399e758d0d9d",
+      "skillPath": "skills/mine-rescue-erp/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "mine-ventilation-strata-blasting-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "9bc7d7413512287e00e25837da22555ad52e862f01096153599cac0062e6460d",
+      "skillPath": "skills/mine-ventilation-strata-blasting-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "mode-creator": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "f555f0569217e8f20ce1d3d9403d0902e72060aa592915524710b574d05d198f",
+      "skillPath": "plugin/skills/mode-creator/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "napkin": {
+      "commit": "27fa60a895de4383b26a539136bc983155cb979c",
+      "computedHash": "97ce1d784e8e0484d998c25515326c6f3d60a5483a61272cc77a262a59567d80",
+      "skillPath": "SKILL.md",
+      "source": "blader/napkin",
+      "sourceType": "github"
+    },
+    "noise-exposure-health-surveillance": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "f5282b68a230e2203fbb4a38c6aa87f1b8a98decfb1184a4d24e9237ec1783bf",
+      "skillPath": "skills/noise-exposure-health-surveillance/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "offshore-safety-case": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "d026de0526168104b99f6c1cc50adbda1dc07ccbbfa01dea3b8b53f87df8e479",
+      "skillPath": "skills/offshore-safety-case/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "oh-my-issues": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "86c15a9e1a52f7b6ca8cfbfef1546eec1850dda234864b24a9233ad939d6b8eb",
+      "skillPath": "plugin/skills/oh-my-issues/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "owner-goals": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "3ba86f14c50791f9a2f6ea9463060eebd4f56c3c38c873ff7186a3286bee6cab",
+      "skillPath": "plugin/skills/owner-goals/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "pathfinder": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "cbd848af3f3a9cf73e44c55b6175bca1c67db2458645b5f554a4d12cc925a5f2",
+      "skillPath": "plugin/skills/pathfinder/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "patient-handling-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "8911488229e2ed7a1c3b759a529dcaadb5656501e24d1c96b5aa47a72c824170",
+      "skillPath": "skills/patient-handling-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "permit-to-work": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "753e12a19c7dcf081f7c522a165dc7999411c9187f74d0115e92db8e279f0499",
+      "skillPath": "skills/permit-to-work/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "peso-licensing-assistant": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "068d103350c14782e46f079878ce0ab89a011881beefd7f0ec8d4c017d8e1d7a",
+      "skillPath": "skills/peso-licensing-assistant/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "playwright-skill": {
+      "commit": "dd47a6a023e249eb1b36e9e943eab89d0900865d",
+      "computedHash": "11a5e9fbfdb24afdd7f7a682711f68a9caa6be91b70d8531e578fdce438e0fad",
+      "skillPath": "skills/playwright-skill/SKILL.md",
+      "source": "lackeyjb/playwright-skill",
+      "sourceType": "github"
+    },
+    "ppe-matrix": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "567680ef3e0f74de914ff1e73a9ac953abcf91620bc397b13377ebf23e40cabf",
+      "skillPath": "skills/ppe-matrix/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "pre-construction-information": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "b5af38bb25339796f0fd5f52fce972785be1c1b53a9bbe43066ca0468e589571",
+      "skillPath": "skills/pre-construction-information/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "principal-hazard-management-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "7df26e0e44ddadfe4e4f7e793aa8bd0b0c320217c0dfd15ce3d66a5f20e15e33",
+      "skillPath": "skills/principal-hazard-management-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "process-safety-kpi": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "7f88809879ef74dac78b178db5ffd8a15aec09bb6ec86a125034c43bb4e42b6d",
+      "skillPath": "skills/process-safety-kpi/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "psm-program-manager": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "13defcd48ee8407af0cd51b80ddc4f4de0b71d2181a91a3e32c086fc071b7874",
+      "skillPath": "skills/psm-program-manager/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "psychosocial-risk-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "848eaac4ab0fdea5f02870812e8cb9a52a23a529c7bf6cd714c0103e08f2bcfb",
+      "skillPath": "skills/psychosocial-risk-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "rail-safety-management-system": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "b1b92005d49936ff23c996edd46ee90fb144c2952d3e289111fcd60210caff64",
+      "skillPath": "skills/rail-safety-management-system/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "rams-builder": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "ae22aac7a7131f3bac091f88541fe8322e2122c6cf0fd1789c1f58f7d12306a7",
+      "skillPath": "skills/rams-builder/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "reactive-dust-explosion-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "db993176e4a60fa140fb397c739ac2c97d969154e4bda8d492dc0db3ff84324b",
+      "skillPath": "skills/reactive-dust-explosion-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "receiving-code-review": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "528d336858d6f7d22cfcb887a249409ce682cb7d37a939cb15a82f2576a35876",
+      "skillPath": "skills/receiving-code-review/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "regulatory-returns": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "fdbe782f8cc71c3e924411798e25982250fd6ecabf85b2f1cc2e77f4fe51f41d",
+      "skillPath": "skills/regulatory-returns/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "release": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "0f428347abc0a42e0837abe5bc8f87ca6251c7eedb74d757bdea5734507a7bec",
+      "skillPath": "plugin/skills/release/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "remotion-best-practices": {
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "computedHash": "a3fa3a2e4dec900c3d77face87276c75888da901cf65f4c3ce5581ce7880f521",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "request-progress": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "dfedaca85269faf033b03799dbbd7a5c0046482b11ad117816e91bcb3bf59caa",
+      "skillPath": "plugin/skills/request-progress/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "requesting-code-review": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "32bcc25e8c3315d0150f646ee0067c9d4bfbc7719c34012db9c202e17cce8a14",
+      "skillPath": "skills/requesting-code-review/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "risk-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "18d18dce399adf16e4e145c57a15c0dbb2bca0bb5ea6464811838e4027507aaa",
+      "skillPath": "skills/risk-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "safe-refactor": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "709db1dfde3fe3baa362ecdb3f1f3c0be27587358242737dfa4ca82a23744269",
+      "skillPath": "skills/safe-refactor/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "safety-audit": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "9d46767ee98db3b40d7c759665acf002f68fef79c77598f2b3d0ec21b51d324c",
+      "skillPath": "skills/safety-audit/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "safety-authorisation": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "5b6039224a7b42e28611e90a01cce95b9f385238066c9632b1d902d142fa2dc2",
+      "skillPath": "skills/safety-authorisation/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "safety-culture-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "1895a4529176d6031354ea54f73b52f96620268ab1a25b407032a5a771998330",
+      "skillPath": "skills/safety-culture-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "safety-walk-gemba": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "3fd656c446ac8685d8e6d68c9eb928c078fac8c2a47511fb5cfc8cd57371217b",
+      "skillPath": "skills/safety-walk-gemba/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "screenpipe": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "cc2f6b14bef4754c59e71ab830cc368e492bec8a1b1c7821d07af792ac0840e2",
+      "skillPath": "plugin/skills/screenpipe/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "sharps-needlestick-management": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "2d52363cf4319c9a2c2c678eb1f4c97ee88bcbc28370dd1c3e5f49d719d2ae30",
+      "skillPath": "skills/sharps-needlestick-management/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "skill-name": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "23a90c887caba1aa9bb2abccd1e87ef5050730f440288005c031267e993e8774",
+      "skillPath": "template/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "smart-explore": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "094a6320da6b471e3750b9f7735f7582daa1d732c445d7dea1a59a28b2718075",
+      "skillPath": "plugin/skills/smart-explore/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "sop-writer": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "199f2670448a94556aa26b19a5208216c3c6b1c0085110f20be36faac592e528",
+      "skillPath": "skills/sop-writer/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "standup": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "ab64daa7894e1a05d493881b849ce11d75c4ab9fa1c2c423b9f61f8acc486281",
+      "skillPath": "plugin/skills/standup/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "subagent-driven-development": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "da0ad5e635b6ff70c2b6dbf25e51ae6ca1cad6beebfc61a791195675468c492e",
+      "skillPath": "skills/subagent-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "surgical-patch": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "5fa48d8d44e476bd633b0dc856b8342a715b5d5416b01778df5d6245b360c9df",
+      "skillPath": "skills/surgical-patch/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "79ff0583175346e39431b0dc713b223edd1bd7a7ea2b6c8b78b2fb9a3fed6782",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "tank-farm-bunding-controls": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "5524be3065ac04f4af7d93496ddc54074ee7f7906046677c3d77ec14942fa7cb",
+      "skillPath": "skills/tank-farm-bunding-controls/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "test-driven-development": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "timeline-report": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "05759b9addc92738b7fe1761a1ac3bf89147f1f30ad16b6726e679a803158c62",
+      "skillPath": "plugin/skills/timeline-report/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "toolbox-talk": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "3d04afa86296d7fa35ea28e59e9022536a2b2262478e8cab9898742bfcc74a22",
+      "skillPath": "skills/toolbox-talk/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "toxic-release-dispersion-scenario": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "7088742cc00f4f1564d8c86f5cd193be59cba67259d8d7c1bb3b139bf19e62cb",
+      "skillPath": "skills/toxic-release-dispersion-scenario/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "traffic-management-plan": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "500e20d916cad5531c2ea0c984925eac8f548ae0b1cd579426f4b2959b70cd97",
+      "skillPath": "skills/traffic-management-plan/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "training-needs-analysis": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "1e58764ca0107ac9f38b86914aedeb37f471eafdd5bff19223109692ff30cc75",
+      "skillPath": "skills/training-needs-analysis/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "ultracave": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "b9814ef35fbc9f4359f682c7f2e4944b30428f8c8d79463efa070f99fffaa453",
+      "skillPath": "skills/ultracave/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "using-git-worktrees": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "b69324cb5e5ba5b846fc2ae2811616008dc6f19858245100e472713190d4c9e4",
+      "skillPath": "skills/using-git-worktrees/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "using-hse-skills": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "9d6b44c35ae820f90504692046999bfe5d76d6a9ddf90852df480d023a015779",
+      "skillPath": "skills/using-hse-skills/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "using-superpowers": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "6a9104fac7e16c3cec2bc118943aefd331cac35b4cfabd427cea4dc16337c6a5",
+      "skillPath": "skills/using-superpowers/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "verification-before-completion": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "verify-and-stop": {
+      "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
+      "computedHash": "130048a85c3d028f9e8bb9fa923143b11b55511c9c43ab3f155b6c8022e48f56",
+      "skillPath": "skills/verify-and-stop/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "version-bump": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "62e9094c1688843d8d352642a2b4ef1d9efbed0a909d1a10d39609c040b1e921",
+      "skillPath": "plugin/skills/version-bump/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "warehouse-racking-mhe-safety": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "10485d51451ce46f6cf73ba005034f7062b8928ca858be0a2f640d0318ac7080",
+      "skillPath": "skills/warehouse-racking-mhe-safety/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "weather-dynamic-risk-assessment": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "e99ab2a180ecabc3a4d78165cbfb0a5f2cd416f06a79ab943e2f15c988ff8053",
+      "skillPath": "skills/weather-dynamic-risk-assessment/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "weekly-digests": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "d1577fd6ec5f211931428e8013f11c45e977362c66a7ddc5e8e518486b66dadf",
+      "skillPath": "plugin/skills/weekly-digests/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "what-the": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "658b9de124cd93af770da5af19080f43c4d445996b8332b1aea391b60a9093e1",
+      "skillPath": "plugin/skills/what-the/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "whatif-facilitator": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "9eb9ef924f0cf05aeecdd6262384f8a64c64927dea13bbbcfd7ed08e8796f8f1",
+      "skillPath": "skills/whatif-facilitator/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "wind-turbine-work-at-height-rescue": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "cad3d09e957fb1527a2e5c6f9cd5d7681006d68617229b12cfe8aade742f5ae3",
+      "skillPath": "skills/wind-turbine-work-at-height-rescue/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "workplace-violence-prevention": {
+      "commit": "2ffb2ca3287cf0954549fe00be9a127b5355eb94",
+      "computedHash": "e53611757f5ca8906e1bdde30c3238d64eea1c69054044d8d817d614012699d6",
+      "skillPath": "skills/workplace-violence-prevention/SKILL.md",
+      "source": "ashley-eyekyam/hse-leadership-skills",
+      "sourceType": "github"
+    },
+    "wowerpoint": {
+      "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
+      "computedHash": "ec1b616957d9fad1a48ebb0375af8ae894c91f84bb56f9c203bf60166d656df2",
+      "skillPath": "plugin/skills/wowerpoint/SKILL.md",
+      "source": "thedotmack/claude-mem",
+      "sourceType": "github"
+    },
+    "writing-plans": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "ef082ddb5354d736059397133b3682e8a0c85c57906affe47c9da354cbb7c91e",
+      "skillPath": "skills/writing-plans/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "writing-skills": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "50d87a4c2c6a9d60156ccfdbe844e0a11678968157e494a8a8c02377c273483a",
+      "skillPath": "skills/writing-skills/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

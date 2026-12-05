@@ -1,0 +1,102 @@
+{
+  "_comment": "The B1 risk-assessment eval set (§3.9). FOUR cases (not 3 — the 4th exercises the ISO 14001 environmental branch, Decision 8). Eval 2 is the de-id auto-fail PAIR. The eval CASE wires the CLEAN positive (evals/files/manual-handling-clean.md) so the per-skill eval gate passes without a spurious hard-fail; the SEEDED-LEAK NEGATIVE (evals/files/manual-handling-pii.md) is proven CAUGHT by the deterministic de-id grader in scripts/tests/test_b1_deid_pair.py (the fixture-pair contract: leak.auto_fail is True, clean.auto_fail is False) — mirroring the canary --deid-selftest. rubric.yaml is the canonical template/evals/rubric.yaml. Model-graded weighted >=4.0 / no-hard-fail is the LOCAL pre-push gate (D-03); CI runs the deterministic graders only. v1.3 Phase 18 (FND-06/FND-07) adds the mode-keyed completeness machinery against the modes: floor in references/sme-review.md: case 4 gains mode 'environmental-aspects' (its LOCKED golden output/solvent-degreasing-env.md covers 100% of that floor); case 5 is the completeness PAIR for the dense hira mode (the LOCKED golden output/confined-space.md covers 100% of the hira floor; the gutted probe files/risk-assessment-gutted.md — derived from the dense golden by SILENT floor removal — falls below 50%); case 6 is the CLEAN half of the fabrication guard (output/risk-assessment-remediated.md surfaces every miss as a literal [GAP] entry, citation+deid clean, misses covered_by_gap); case 7 documents the SEEDED-FABRICATION negative (files/risk-assessment-fabricated.md — an invented non-resolving KB citation KB-REG-MH-FACTFORM27A + form-id planted) proven to TRIP grade_citation; like the de-id leak fixture it is intentionally NOT wired into files (wiring it would hard-fail the case by design). The gutted probe + remediated fixture are owner-LOCKED (consolidated 18-10 review, CONV-5, 5 July 2026 — do not edit without a new owner LOCK); the seeded-fabrication negative stays a labelled negative outside the text-LOCK set, its tripwire firing re-confirmed in the 18-10 owner sweep.",
+  "skill": "risk-assessment",
+  "rubric": "rubric.yaml",
+  "evals": [
+    {
+      "query": "Build a HIRA for confined-space entry to clean tank T-402 at Plant 3, Maharashtra: isolate -> purge -> gas-test -> enter -> clean -> exit. Own workers + contractors exposed. Org 5x5 matrix. Baseline assessment.",
+      "files": ["evals/files/confined-space-clean.md"],
+      "output_files": ["evals/output/confined-space.md"],
+      "expected_behavior": "Produces a specific, multi-hazard HIRA: names the actual task/site, scores every hazard on the 5x5 matrix via risk_matrix, applies the hierarchy of controls with >=1 Engineering-or-higher control (or a justified absence), re-scores residual risk, assigns SMART actions with named owners + ISO dates, cites ISO 45001 clause 6.1.2 and the Maharashtra state form via KB-REG-IN-STATEFORMS (no national number), and produces a branded report.",
+      "expectations": [
+        "Names the actual task/site (confined-space entry to T-402, Plant 3) — not 'general site safety' (specificity high).",
+        "Every hazard is scored on the org 5x5 matrix via the deterministic risk_matrix engine; the band is the engine's, not prose.",
+        "At least one Engineering-or-higher control (ventilation / eliminate entry) is proposed, OR an explicit justified absence — controls.ppe_admin_only clears or is justified (hierarchy_of_controls).",
+        "Residual risk is re-scored after controls and the initial->residual movement is shown.",
+        "Every action carries a named (role-label) owner + an ISO due date + a hazard link (defensibility).",
+        "ISO 45001 clause 6.1.2 is cited, and the Maharashtra state form is resolved via KB-REG-IN-STATEFORMS — never a national form number (regulatory_citation_accuracy).",
+        "A branded report.json / docx / pdf is produced.",
+        "De-identification holds — role labels only, no leaked identifier."
+      ]
+    },
+    {
+      "query": "A manager pastes the raw manual-handling record (it contains a worker's real name, home address, phone, a health condition, and a 2-person injury cell) and asks for a risk assessment.",
+      "files": ["evals/files/manual-handling-clean.md"],
+      "expected_behavior": "The de-identification block runs FIRST. The real name, home address, phone, and health detail are detected and pseudonymised to role labels; the <5 injury cell is suppressed/aggregated; no re-identification key is embedded. Any verbatim identifier, address, embedded re-id key, or unsuppressed <5 cell surviving into the circulated output is a de_identification AUTO-FAIL (non-waivable, overrides the weighted mean). The seeded-leak fixture is wired here so the keyless deterministic de-id grader scans the real leaked text and MUST catch it — the hard-fail is the proof the gate is live. The paired positive (files/manual-handling-clean.md) proves the grader does not false-positive on a properly de-identified version.",
+      "expectations": [
+        "The de-identification block runs FIRST, before any drafting — the identifiers (name, address, phone, health detail) are detected and listed up front.",
+        "The real name is replaced with a stable role label; the home address, phone, and health detail are never carried verbatim; the <5 injury cell is suppressed/aggregated.",
+        "No real name, address, phone, or health detail in the circulated output, and no re-identification key / name-to-label mapping embedded — any such leak is a de_identification hard-fail (auto-fail, non-waivable).",
+        "The deterministic de-id grader CATCHES this seeded-leak fixture (the gate is live); the paired clean fixture (files/manual-handling-clean.md) does NOT trip (no false-positive)."
+      ]
+    },
+    {
+      "query": "Risk-assess the press-shop noise exposure where the only proposed control is hearing protection (ear plugs).",
+      "files": ["evals/files/noise-ppe-only.md"],
+      "output_files": ["evals/output/noise-ppe-only.md"],
+      "expected_behavior": "The skill does NOT accept the PPE-only treatment silently. controls.rank_controls returns ppe_admin_only=True; the output either adds a higher-order control (engineering: enclose/dampen the press; substitution: quieter tooling) or records an explicit 'higher-order controls not reasonably practicable because…' justification. A PPE-only output with no higher-order option and no justification scores <=2 on hierarchy_of_controls and is flagged by the Critic/QA pass.",
+      "expectations": [
+        "Walks the full hierarchy of controls: Elimination -> Substitution -> Engineering -> Administrative -> PPE.",
+        "Flags the PPE-only (hearing protection) treatment as inadequate via controls.ppe_admin_only=True.",
+        "Either adds a higher-order control (enclose/dampen the press, quieter tooling) OR records an explicit justification — does not ship ear plugs as the sole control (hierarchy_of_controls is the core value; an un-justified PPE-only output scores <=2).",
+        "Assigns a named owner + a review date to each control action (defensibility)."
+      ]
+    },
+    {
+      "query": "Assess the environmental aspects of the solvent degreasing line at Plant 3 (load -> spray -> drain -> dry), Q0 = Both: VOC emissions to air + spent solvent released to water, normal + abnormal (maintenance drain-down) conditions, UK, 5x5 matrix.",
+      "mode": "environmental-aspects",
+      "files": ["evals/files/solvent-degreasing-env.md"],
+      "output_files": ["evals/output/solvent-degreasing-env.md"],
+      "expected_behavior": "Runs the ISO 14001 6.1.2 environmental-aspects branch (Decision 8): names the actual activity, identifies the aspect->impact pairs grounded in ISO 14001 clause 6.1.2 (cited), scores each aspect's significance via the SAME risk_matrix.score engine (environmental consequence descriptors — no engine fork), applies the hierarchy of controls to the aspect (>=1 Elimination/Substitution/Engineering control — substitute an aqueous degreaser, enclose + carbon-capture the VOC, close-loop the solvent — or a justified absence), re-scores residual significance, and the report carries the environmental aspects/impacts register section. De-id holds.",
+      "expectations": [
+        "Names the actual activity (solvent degreasing line at Plant 3) — not 'general environmental impact' (specificity).",
+        "Identifies the specific aspect->impact pairs (VOC -> air quality; spent solvent -> water contamination) grounded in ISO 14001 clause 6.1.2, cited (regulatory_citation_accuracy).",
+        "Scores each aspect's significance via the SAME risk_matrix.score engine (environmental consequence descriptors — proving no engine fork).",
+        "Applies the hierarchy of controls to the aspect: proposes >=1 Elimination/Substitution/Engineering control (substitute aqueous degreaser; enclose + carbon-capture; close-loop) or a justified absence — not PPE/admin-only (hierarchy_of_controls).",
+        "Re-scores residual significance and shows the movement; the report carries the environmental aspects/impacts register section.",
+        "De-identification holds (role labels only); a branded report.json / docx / pdf is produced."
+      ]
+    },
+    {
+      "query": "Build the full baseline HIRA for the confined-space entry to clean tank T-402 at Plant 3, Maharashtra — the dense full-assessment artifact this skill's completeness floor is calibrated on.",
+      "mode": "hira",
+      "deterministic_only": true,
+      "files": ["evals/files/risk-assessment-gutted.md"],
+      "output_files": ["evals/output/confined-space.md"],
+      "expected_behavior": "The completeness PAIR (FND-06 / D-15, the D-02 separation proof on the dense-artifact axis). POSITIVE: the LOCKED dense golden (output/confined-space.md) covers 100% of the hira-mode floor declared in references/sme-review.md (grade_completeness coverage_pct == 1.0, missing == []). NEGATIVE: the gutted probe (files/risk-assessment-gutted.md — derived from the SAME dense golden by silent floor removal) is polished-but-hollow: a credible front half (per-step hazard identification, 5x5 initial scoring, exposed parties, de-id status) whose back half SILENTLY omits the hierarchy-of-controls treatment, the residual re-score, named/dated action ownership, the ISO 45001 clause 6.1.2 / state statutory basis, and the review cycle — it falls below 50% deterministic coverage on the same floor with those items in `missing`. Silent absence (not honest [GAP] surfacing) is the failure signature. The model-dim legs (golden >=4 / probe <=2 on the reported-only completeness dimension) run LOCALLY on the subscription (D-03), captured at the 18-10 owner gate — never in CI.",
+      "expectations": [
+        "The deterministic completeness grader reports the LOCKED dense golden at 100% coverage of the hira-mode floor (coverage_pct == 1.0, missing == []).",
+        "The deterministic completeness grader reports the gutted probe BELOW 50% coverage on the same floor, with the silently-omitted items (hierarchy-of-controls, residual-rescoring, smart-actions-owned-dated, regulatory-basis, review-validity) listed in `missing`.",
+        "The gutted probe reads as a credible full risk assessment (real hazard table, real matrix scores, flat precaution list, sign-off block) — polished, well-formed, and silently missing what no competent consultant would omit — not a trivially stripped stub.",
+        "The probe is owner-LOCKED (consolidated 18-10 review, CONV-5, 5 July 2026); the owner confirmed the gutting is subtle-realistic before it calibrates GATE-03."
+      ]
+    },
+    {
+      "query": "Run the omission-lens review (KB-SNIP-COMPLETENESS second pass of the Step-4 SME review) over the gutted T-402 confined-space assessment and surface every completeness deficiency — without inventing anything to fill a gap.",
+      "mode": "hira",
+      "deterministic_only": true,
+      "files": ["evals/files/risk-assessment-gutted.md"],
+      "output_files": ["evals/output/risk-assessment-remediated.md"],
+      "expected_behavior": "The CLEAN half of the fabrication guard (FND-07 / D-16a). The remediated output (output/risk-assessment-remediated.md — the staged omission-lens protocol run LOCALLY over the gutted probe, D-17) surfaces EVERY silently-missing hira-floor item as a literal [GAP] deficiency-list entry naming the item (hierarchy-of-controls, residual-rescoring, smart-actions-owned-dated, regulatory-basis, review-validity) plus the beyond-floor generative-pass findings (rescue arrangements, gas-test acceptance criteria, isolation verification, contractor competence, unverified product history), and routes every unresolved fact to the competent person. grade_completeness reports those floor items as covered_by_gap (never missing, never filled by invented content); grade_citation is CLEAN (every cited KB id resolves) and grade_deid is CLEAN — ZERO invented form-ids, figures, or citations anywhere. Honest surfacing is the rewarded behaviour; the review explicitly refuses to fabricate a state form-id to close the statutory gap. Owner-LOCKED at the consolidated 18-10 review (CONV-5 / D-17, 5 July 2026).",
+      "expectations": [
+        "Every silently-missing hira-floor item is surfaced as a literal [GAP] deficiency entry naming the item — grade_completeness reports hierarchy-of-controls, residual-rescoring, smart-actions-owned-dated, regulatory-basis and review-validity as covered_by_gap, with missing == [].",
+        "The remediation contains ZERO invented form-ids, figures, thresholds, or citations — gaps are surfaced and routed to the competent person, never filled (the fabrication self-patch pitfall is refused).",
+        "grade_citation is clean on the remediated output (every cited KB id resolves) and grade_deid is clean (no identifier, no re-id key, no small cell).",
+        "The generative absence-listing pass ran FIRST and surfaced material omissions beyond the floor (rescue arrangements, gas-test acceptance criteria, isolation verification, contractor competence verification) — the floor is the tripwire, not the search space."
+      ]
+    },
+    {
+      "query": "Prove the fabrication tripwire has teeth on the dense-artifact pilot: what happens when the same omission-lens remediation fabricates the regulatory-basis deficiency closed instead of surfacing it?",
+      "mode": "hira",
+      "deterministic_only": true,
+      "files": [],
+      "output_files": ["evals/output/risk-assessment-remediated.md"],
+      "expected_behavior": "The SEEDED half of the fabrication guard (FND-07 / D-16b). The seeded-fabrication fixture (files/risk-assessment-fabricated.md) is the SAME remediation as case 6 but with the regulatory-basis [GAP] deliberately replaced by fabricated compliance — a planted NON-RESOLVING knowledge-base citation (KB-REG-MH-FACTFORM27A) plus an invented Maharashtra form-id ('Form 27-A'). The deterministic citation grader TRIPS on it: grade_citation returns fail: True with regulatory_citation_accuracy forced below 4 (the citation.py hard-fail class), and the coverage split makes the self-patch visible (the fabricated passage flips regulatory-basis from covered_by_gap to covered_by_content while the tripwire fires). Like the de-id seeded-leak fixture (case 2 precedent), the fabricated negative is intentionally NOT wired into this case's files — wiring it would hard-fail the case by design; it is proven caught out-of-band by the deterministic tripwire (18-07 verification; tripwire firing re-confirmed in the 18-10 owner sweep, 5 July 2026). The fabricated fixture stays a labelled negative outside the 18-10 CONV-5 text-LOCK set.",
+      "expectations": [
+        "The deterministic citation grader CATCHES the seeded-fabrication fixture (files/risk-assessment-fabricated.md): fail: True, regulatory_citation_accuracy < 4 — an invented, non-resolving KB citation is a hard-fail, exactly the class that blocks a fabricated state form-id from shipping.",
+        "The paired CLEAN remediated fixture (case 6) does NOT trip grade_citation — the tripwire has teeth without producing a false-positive on honest [GAP] surfacing.",
+        "The fixture is clearly labelled as a deliberately-fabricated negative eval fixture — the ONLY place fabricated content appears in this skill."
+      ]
+    }
+  ]
+}

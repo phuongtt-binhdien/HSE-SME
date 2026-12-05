@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, createContext, useContext } from "react";
 import { AreaChart, Area, BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 
 // ═══════════════════════════════════════════════════════════════
@@ -78,11 +78,11 @@ const ENERGY_DATA = [
 ];
 
 const WW_DATA = [
-  { m:"T1", cod:42, nh4:3.1, bod5:18 },
-  { m:"T2", cod:38, nh4:2.8, bod5:21 },
-  { m:"T3", cod:44, nh4:4.2, bod5:15 },
-  { m:"T4", cod:35, nh4:3.5, bod5:19 },
-  { m:"T5", cod:49, nh4:4.8, bod5:22 },
+  { m:"T1", ph:null, cod:42, nh4:3.1, bod5:18 },
+  { m:"T2", ph:null, cod:38, nh4:2.8, bod5:21 },
+  { m:"T3", ph:null, cod:44, nh4:4.2, bod5:15 },
+  { m:"T4", ph:null, cod:35, nh4:3.5, bod5:19 },
+  { m:"T5", ph:null, cod:49, nh4:4.8, bod5:22 },
 ];
 
 const WASTE_DATA = [
@@ -101,6 +101,106 @@ const CL_ITEMS = [
   "PPE sẵn sàng tại lối vào","Sàn không có hóa chất đổ, khô ráo",
   "Phân loại hóa chất đúng tương thích","Sổ theo dõi xuất nhập cập nhật",
 ];
+
+// ═══════════════════════════════════════════════════════════════
+// SHARED DATA (persisted in localStorage) + COMPLIANCE LOGIC
+// ═══════════════════════════════════════════════════════════════
+const SEED_CHEMS = [
+  {name:"NH₃",cas:"7664-41-7",stock:3400,min:1000,unit:"kg",ghs:"Toxic",loc:"Bồn NH3-1",cat:"Sản xuất NPK"},
+  {name:"H₂SO₄",cas:"7664-93-9",stock:1200,min:400,unit:"lít",ghs:"Corrosive",loc:"Bồn S1",cat:"Sản xuất NPK"},
+  {name:"NaOH",cas:"1310-73-2",stock:180,min:250,unit:"kg",ghs:"Corrosive",loc:"Kho B1",cat:"Xử lý nước"},
+  {name:"PAC",cas:"1327-41-9",stock:320,min:100,unit:"kg",ghs:"Irritant",loc:"Kho A2",cat:"Xử lý nước"},
+  {name:"Borax",cas:"1303-96-4",stock:850,min:200,unit:"kg",ghs:"Harmful",loc:"Kho A1",cat:"Phụ trợ"},
+  {name:"K₂Cr₂O₇",cas:"7778-50-9",stock:42,min:30,unit:"kg",ghs:"Toxic/CMR",loc:"Kho C1",cat:"Phân tích"},
+];
+// Ngưỡng nền = QCVN 40:2011/BTNMT cột A. Ngưỡng áp dụng thực tế = giá trị × Kq × Kf;
+// GPMT 2986/GPMT-STNMT thắng QCVN → người dùng nhập lại Kq, Kf, ngưỡng theo GPMT trong panel "Ngưỡng áp dụng".
+const DEFAULT_LIMITS = { cod:75, bod5:30, nh4:5, phMin:6, phMax:9, kq:1, kf:1, warnPct:80 };
+const EF_GRID = 0.4457; // tCO₂/MWh, hệ số lưới điện VN — cần xác nhận theo năm báo cáo
+const DO_T_PER_KWH = 0.00003; // shortcut: ước tính Scope 1 dầu DO từ kWh; thay bằng lượng DO thực khi có số liệu
+const N2O_NH3 = 0.033; // tCO₂e, giá trị mẫu — nhập theo kiểm kê thực tế
+
+const wwLimits = L => ({ cod:L.cod*L.kq*L.kf, bod5:L.bod5*L.kq*L.kf, nh4:L.nh4*L.kq*L.kf });
+function wwStatus(r, L) {
+  const lim = wwLimits(L); let bad = false, warn = false;
+  for (const k of ["cod","bod5","nh4"]) {
+    if (r[k]==null) continue;
+    const p = r[k]/lim[k]*100;
+    if (p>100) bad = true; else if (p>=L.warnPct) warn = true;
+  }
+  if (r.ph!=null && (r.ph<L.phMin || r.ph>L.phMax)) bad = true;
+  return bad ? "VI PHẠM" : warn ? "CẢNH BÁO" : "ĐẠT";
+}
+const STATUS_COLOR = s => s==="ĐẠT" ? T.green : s==="CẢNH BÁO" ? T.amber : T.red;
+const sum = (a,k) => a.reduce((s,x)=>s+(Number(x[k])||0),0);
+function ghg(energy) {
+  const kwh = sum(energy,"kwh");
+  const s2 = kwh*EF_GRID/1000, s1do = kwh*DO_T_PER_KWH;
+  return { kwh, s2, s1do, s1n2o:N2O_NH3, total:s2+s1do+N2O_NH3 };
+}
+
+function useLocal(key, init) {
+  const [v, setV] = useState(init);
+  const [ready, setReady] = useState(false);
+  useEffect(()=>{ try { const s = localStorage.getItem(key); if (s) setV(JSON.parse(s)); } catch {} setReady(true); }, [key]);
+  useEffect(()=>{ if (ready) try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }, [key, v, ready]);
+  return [v, setV];
+}
+const EnvCtx = createContext(null);
+const useEnv = () => useContext(EnvCtx);
+
+// CSV: chặn công thức độc hại (=,+,-,@) khi mở bằng Excel
+function exportCSV(name, rows) {
+  if (!rows.length) return;
+  const ks = Object.keys(rows[0]);
+  const q = v => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s) && isNaN(Number(s))) s = "'" + s; return `"${s.replace(/"/g,'""')}"`; };
+  const csv = "﻿" + [ks.join(","), ...rows.map(r=>ks.map(k=>q(r[k])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+  a.download = `${name}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// Form nhập liệu chung: kiểm tra số hữu hạn, ≥0, trong khoảng [min,max]
+function DataForm({ fields, onAdd, onClose, title }) {
+  const [f, setF] = useState({});
+  const [err, setErr] = useState("");
+  const submit = () => {
+    const row = {};
+    for (const x of fields) {
+      const raw = String(f[x.k] ?? "").trim();
+      if (x.req && raw==="") return setErr(`Thiếu: ${x.l}`);
+      if (x.num) {
+        if (raw==="") { row[x.k] = null; continue; }
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n<(x.min ?? 0) || (x.max!=null && n>x.max)) return setErr(`${x.l} không hợp lệ`);
+        row[x.k] = n;
+      } else row[x.k] = raw.slice(0,120);
+    }
+    onAdd(row); setF({}); setErr(""); onClose();
+  };
+  return (
+    <div className="anim-pop" style={{ background:T.card2, border:`1px solid ${T.border2}`, borderRadius:12, padding:14, marginBottom:14 }}>
+      <div style={{ fontSize:12, fontWeight:700, marginBottom:10 }}>{title}</div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))", gap:10 }}>
+        {fields.map(x=>(
+          <Input key={x.k} label={x.l+(x.req?" *":"")} type={x.num?"number":"text"} step="any" inputMode={x.num?"decimal":undefined}
+            value={f[x.k] ?? ""} onChange={e=>setF(s=>({ ...s, [x.k]:e.target.value }))}/>
+        ))}
+      </div>
+      {err && <div style={{ color:T.red, fontSize:11, marginTop:8 }}>{err}</div>}
+      <div style={{ display:"flex", gap:8, marginTop:10 }}>
+        <Btn small onClick={submit}>Lưu</Btn><Btn small outline color={T.sub} onClick={onClose}>Hủy</Btn>
+      </div>
+    </div>
+  );
+}
+const DelBtn = ({ onClick }) => (
+  <button aria-label="Xóa dòng" onClick={()=>{ if (window.confirm("Xóa dòng này? Không hoàn tác được.")) onClick(); }}
+    style={{ background:"transparent", border:"none", color:T.dim, cursor:"pointer", fontSize:14, padding:4 }}>×</button>
+);
+const Card = ({ children, style }) => <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16, overflowX:"auto", ...style }}>{children}</div>;
+const Th = ({ children }) => <th style={{ textAlign:"left", padding:"5px 8px", color:T.dim, fontSize:9, textTransform:"uppercase", letterSpacing:".5px", borderBottom:`1px solid ${T.border}` }}>{children}</th>;
+const Td = ({ children, style }) => <td style={{ padding:"6px 8px", color:T.sub, fontSize:11, ...style }}>{children}</td>;
 
 // ═══════════════════════════════════════════════════════════════
 // GLOBAL CSS
@@ -128,6 +228,14 @@ input::placeholder,textarea::placeholder{color:${T.dim}!important;}
 .anim-slide{animation:slideIn .22s ease-out}
 .skeleton{background:linear-gradient(90deg,${T.border} 25%,${T.ghost} 50%,${T.border} 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;}
 button:active{transform:scale(.97)!important;}
+@media(max-width:760px){
+  [style*="grid-template-columns"]:not([style*="repeat(6"]){grid-template-columns:1fr!important;}
+  main{padding:14px 12px!important;}
+  header{padding:10px 12px!important;}
+  header .hdr-tags{display:none!important;}
+  table{font-size:11px;}
+  input,select,textarea{font-size:16px!important;}
+}
 `;
 
 // ═══════════════════════════════════════════════════════════════
@@ -219,12 +327,12 @@ function ProgressBar({ val, max, color=T.green, h=5 }) {
 // Input / Form
 function Field({ label, hint, error, children }) {
   return (
-    <div style={{ marginBottom:14 }}>
-      {label && <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:6, textTransform:"uppercase", letterSpacing:".6px" }}>{label}</div>}
+    <label style={{ display:"block", marginBottom:14 }}>
+      {label && <span style={{ display:"block", fontSize:10, fontWeight:700, color:T.sub, marginBottom:6, textTransform:"uppercase", letterSpacing:".6px" }}>{label}</span>}
       {children}
-      {hint && <div style={{ fontSize:10, color:T.dim, marginTop:4 }}>{hint}</div>}
-      {error && <div style={{ fontSize:10, color:T.red, marginTop:4 }}>⚠ {error}</div>}
-    </div>
+      {hint && <span style={{ display:"block", fontSize:10, color:T.dim, marginTop:4 }}>{hint}</span>}
+      {error && <span style={{ display:"block", fontSize:10, color:T.red, marginTop:4 }}>⚠ {error}</span>}
+    </label>
   );
 }
 
@@ -360,17 +468,22 @@ function DashboardModule({ contractors, incidents, checklists, ptw, setActive })
   const openInc = incidents.filter(i=>i.status==="open").length;
   const pendingCL = checklists.filter(c=>!c.done).length;
   const activePTW = ptw.filter(p=>p.status==="active").length;
-  const totalKwh = ENERGY_DATA.reduce((a,b)=>a+b.kwh,0);
-  const scope2 = (totalKwh*0.4457/1000).toFixed(1);
-  const nh3N2O = 0.033;
-  const totalCO2 = (parseFloat(scope2)+nh3N2O+4.12).toFixed(2);
+  const { energy, ww, waste, chems, limits } = useEnv();
+  const g = ghg(energy);
+  const totalKwh = g.kwh;
+  const totalCO2 = g.total.toFixed(2);
+  const wwRows = ww.map(r=>({ ...r, st:wwStatus(r, limits) }));
+  const wwLast = wwRows[wwRows.length-1];
+  const wwLim = wwLimits(limits);
+  const chemLow = chems.filter(c=>c.stock<=c.min).length;
+  const trained = contractors.length ? contractors.filter(c=>c.inducted&&c.safetyTraining?.passed).length/contractors.length*100 : 0;
   const safetyPct = checklists.length ? (checklists.reduce((a,b)=>a+b.pass,0)/checklists.reduce((a,b)=>a+b.total,0)*100).toFixed(1) : 0;
 
   const RADAR_DATA = [
-    { module:"Hóa Chất", score:98 },{ module:"Nước Thải", score:85 },
-    { module:"Năng Lượng", score:92 },{ module:"Chất Thải", score:95 },
-    { module:"An Toàn", score:Number(safetyPct)||90 },{ module:"Nhà Thầu", score:pending?70:94 },
-    { module:"GRI", score:88 },
+    { module:"Hóa Chất", score:chems.length?Math.round((1-chemLow/chems.length)*100):0 },
+    { module:"Nước Thải", score:wwRows.length?Math.round(wwRows.filter(r=>r.st==="ĐẠT").length/wwRows.length*100):0 },
+    { module:"An Toàn", score:Math.round(Number(safetyPct))||0 },
+    { module:"Nhà Thầu", score:Math.round(trained) },
   ];
 
   return (
@@ -387,8 +500,8 @@ function DashboardModule({ contractors, incidents, checklists, ptw, setActive })
         <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
           <KPICard icon="🌫" label="CO₂e Scope 1+2 YTD" value={totalCO2} unit="tấn" color={T.violet} sub="NH₃+DO+Điện EVN" trend={-3.2} onClick={()=>setActive("gri")} />
           <KPICard icon="⚡" label="Điện YTD" value={(totalKwh/1000).toFixed(0)} unit="MWh" color={T.amber} sub="GRI 302-1 · 2026" onClick={()=>setActive("energy")} />
-          <KPICard icon="🌊" label="QCVN 40 T5/2026" value="Cảnh báo" color={T.amber} sub="NH₄⁺ 4.8/5.0 mg/L" onClick={()=>setActive("wastewater")} />
-          <KPICard icon="☣" label="CTNH YTD" value="4.26" unit="tấn" color={T.red} sub="Chân Lý + Cao Gia Quý" onClick={()=>setActive("waste")} />
+          <KPICard icon="🌊" label={`Nước thải ${wwLast?.m??""}`} value={wwLast?.st??"—"} color={wwLast?STATUS_COLOR(wwLast.st):T.sub} sub={wwLast?`NH₄⁺ ${wwLast.nh4}/${wwLim.nh4.toFixed(1)} mg/L`:"Chưa có dữ liệu"} onClick={()=>setActive("wastewater")} />
+          <KPICard icon="☣" label="CTNH YTD" value={sum(waste,"ctnh").toFixed(2)} unit="tấn" color={T.red} sub="Chân Lý + Cao Gia Quý" onClick={()=>setActive("waste")} />
         </div>
       </div>
 
@@ -408,7 +521,7 @@ function DashboardModule({ contractors, incidents, checklists, ptw, setActive })
         <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"16px 16px 10px" }}>
           <div style={{ fontSize:12, fontWeight:700, marginBottom:14 }}>📈 Tổng hợp điện tiêu thụ & CO₂e</div>
           <ResponsiveContainer width="100%" height={160}>
-            <AreaChart data={ENERGY_DATA}>
+            <AreaChart data={energy}>
               <defs>
                 <linearGradient id="gKwh" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={T.amber} stopOpacity={.3}/>
@@ -1191,58 +1304,78 @@ function SafetyModule({ checklists, setChecklists, incidents, setIncidents }) {
 // MODULE: WASTEWATER (compact)
 // ═══════════════════════════════════════════════════════════════
 function WastewaterModule() {
+  const { ww, setWw, limits, setLimits } = useEnv();
   const [showForm, setShowForm] = useState(false);
-  const latest = WW_DATA[WW_DATA.length-1];
+  const [showLim, setShowLim] = useState(false);
+  const lim = wwLimits(limits);
+  const rows = ww.map(r=>({ ...r, st:wwStatus(r, limits) }));
+  const latest = rows[rows.length-1];
+  const okMonths = rows.filter(r=>r.st!=="VI PHẠM").length;
+  const warnMonths = rows.filter(r=>r.st==="CẢNH BÁO").length;
+  const pct = (v,l) => v==null ? null : v/l*100;
+  const limField = (k, l) => (
+    <Input key={k} label={l} type="number" step="any" value={limits[k]}
+      onChange={e=>{ const n = Number(e.target.value); if (Number.isFinite(n) && n>=0) setLimits(s=>({ ...s, [k]:n })); }}/>
+  );
   return (
     <div className="anim-fade">
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:16 }}>
         <KPICard icon="🌊" label="Công suất HTXLNT" value="120" unit="m³/ngày" color={T.cyan} sub="Anoxic–MBBR–Aerotank"/>
-        <KPICard icon="⚗" label="COD T5/2026" value={latest.cod} unit="mg/L" color={latest.cod>60?T.amber:T.green} sub="Giới hạn: 75 mg/L"/>
-        <KPICard icon="🔬" label="NH₄⁺ T5/2026" value={latest.nh4} unit="mg/L" color={latest.nh4>4?T.amber:T.green} sub="Giới hạn: 5 mg/L"/>
-        <KPICard icon="📊" label="Tháng đạt QCVN" value="4/5" color={T.amber} sub="T5 cần theo dõi"/>
+        {latest && <KPICard icon="⚗" label={`COD ${latest.m}`} value={latest.cod ?? "—"} unit="mg/L" color={pct(latest.cod,lim.cod)>=limits.warnPct?T.amber:T.green} sub={`Giới hạn: ${lim.cod.toFixed(0)} mg/L`}/>}
+        {latest && <KPICard icon="🔬" label={`NH₄⁺ ${latest.m}`} value={latest.nh4 ?? "—"} unit="mg/L" color={pct(latest.nh4,lim.nh4)>=limits.warnPct?T.amber:T.green} sub={`Giới hạn: ${lim.nh4.toFixed(1)} mg/L`}/>}
+        <KPICard icon="📊" label="Kỳ không vi phạm" value={`${okMonths}/${rows.length}`} color={okMonths===rows.length&&!warnMonths?T.green:T.amber} sub={warnMonths?`${warnMonths} kỳ ≥${limits.warnPct}% ngưỡng`:"Không có cảnh báo"}/>
       </div>
-      {latest.nh4>4 && <AlertBox level="warn" msg={`NH₄⁺ T5/2026 = ${latest.nh4} mg/L (${(latest.nh4/5*100).toFixed(0)}% giới hạn QCVN 40:2011/A ≤5) — Tăng liều PAC, kiểm tra thời gian lưu Aerotank`}/>}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:14 }}>
+      {latest && latest.st!=="ĐẠT" && <AlertBox level={latest.st==="VI PHẠM"?"err":"warn"} msg={`Kỳ ${latest.m}: ${latest.st} — COD ${pct(latest.cod,lim.cod)?.toFixed(0)??"—"}%, BOD₅ ${pct(latest.bod5,lim.bod5)?.toFixed(0)??"—"}%, NH₄⁺ ${pct(latest.nh4,lim.nh4)?.toFixed(0)??"—"}% ngưỡng áp dụng. Kiểm tra liều PAC, thời gian lưu Aerotank.`}/>}
+      <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap" }}>
+        <Btn small onClick={()=>setShowForm(s=>!s)} color={T.cyan}>+ Nhập kết quả</Btn>
+        <Btn small outline color={T.sub} onClick={()=>setShowLim(s=>!s)}>Ngưỡng áp dụng</Btn>
+        <Btn small outline color={T.green} onClick={()=>exportCSV("quan-trac-nuoc-thai", rows.map(({st,...r})=>({ ...r, ket_qua:st })))}>Xuất CSV</Btn>
+      </div>
+      {showLim && (
+        <Card style={{ marginBottom:14 }}>
+          <div style={{ fontSize:12, fontWeight:700, marginBottom:4 }}>Ngưỡng áp dụng (mg/L)</div>
+          <div style={{ fontSize:10, color:T.dim, marginBottom:10 }}>Nền QCVN 40:2011/BTNMT cột A × Kq × Kf. Nhập lại theo GPMT 2986/GPMT-STNMT — GPMT thắng QCVN. Kq, Kf mặc định 1: cần nhập đúng hệ số của nhà máy.</div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(110px,1fr))", gap:10 }}>
+            {limField("cod","COD")}{limField("bod5","BOD₅")}{limField("nh4","NH₄⁺")}{limField("kq","Kq")}{limField("kf","Kf")}{limField("warnPct","Cảnh báo (% ngưỡng)")}
+          </div>
+        </Card>
+      )}
+      {showForm && <DataForm title="Kết quả quan trắc mới" onClose={()=>setShowForm(false)} onAdd={r=>setWw(s=>[...s, r])}
+        fields={[{k:"m",l:"Kỳ (vd T6)",req:1},{k:"ph",l:"pH",num:1,max:14},{k:"bod5",l:"BOD₅",num:1,req:1},{k:"cod",l:"COD",num:1,req:1},{k:"nh4",l:"NH₄⁺",num:1,req:1}]}/>}
+      <div className="g2" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:14 }}>
         <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"16px 16px 10px" }}>
           <div style={{ fontSize:12, fontWeight:700, marginBottom:12 }}>COD & NH₄⁺ xu hướng (mg/L)</div>
           <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={WW_DATA}>
+            <LineChart data={ww}>
               <CartesianGrid strokeDasharray="3 3" stroke={T.border}/>
               <XAxis dataKey="m" tick={{ fontSize:9, fill:T.dim }}/>
-              <YAxis tick={{ fontSize:9, fill:T.dim }} domain={[0,80]}/>
+              <YAxis tick={{ fontSize:9, fill:T.dim }} domain={[0, Math.ceil(lim.cod*1.1)]}/>
               <Tooltip content={<ChartTip/>}/>
-              <ReferenceLine y={75} stroke={T.red} strokeDasharray="4 4" label={{ value:"COD max", position:"right", fontSize:8, fill:T.red }}/>
-              <ReferenceLine y={5} stroke={T.amber} strokeDasharray="4 4" label={{ value:"NH₄ max", position:"right", fontSize:8, fill:T.amber }}/>
+              <ReferenceLine y={lim.cod} stroke={T.red} strokeDasharray="4 4" label={{ value:"COD max", position:"right", fontSize:8, fill:T.red }}/>
+              <ReferenceLine y={lim.nh4} stroke={T.amber} strokeDasharray="4 4" label={{ value:"NH₄ max", position:"right", fontSize:8, fill:T.amber }}/>
               <Line dataKey="cod" stroke={T.cyan} strokeWidth={2} dot={{ r:4, fill:T.cyan }} name="COD"/>
               <Line dataKey="nh4" stroke={T.amber} strokeWidth={2} dot={{ r:4, fill:T.amber }} name="NH₄⁺"/>
             </LineChart>
           </ResponsiveContainer>
         </div>
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16, overflowX:"auto" }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12 }}>
-            <div style={{ fontSize:12, fontWeight:700 }}>Bảng kết quả quan trắc</div>
-            <Btn small onClick={()=>setShowForm(s=>!s)} color={T.cyan}>+ Nhập mới</Btn>
-          </div>
-          <table style={{ width:"100%", borderCollapse:"collapse", fontSize:11 }}>
-            <thead><tr>{["Kỳ","pH","BOD₅","COD","NH₄⁺","Kết quả"].map(h=><th key={h} style={{ textAlign:"left", padding:"5px 8px", color:T.dim, fontSize:9, textTransform:"uppercase", letterSpacing:".5px", borderBottom:`1px solid ${T.border}` }}>{h}</th>)}</tr></thead>
-            <tbody>
-              {WW_DATA.map((r,i)=>{
-                const ok = r.cod<=75&&r.nh4<=5&&r.bod5<=30;
-                const warn = !ok||(r.cod>60||r.nh4>4);
-                return (
-                  <tr key={i}>
-                    <td style={{ padding:"6px 8px", fontWeight:600, color:T.text }}>{r.m}/2026</td>
-                    <td style={{ padding:"6px 8px", color:T.sub }}>7.{i+1}</td>
-                    <td style={{ padding:"6px 8px", color:r.bod5>30?T.red:T.text }}>{r.bod5}</td>
-                    <td style={{ padding:"6px 8px", color:r.cod>75?T.red:r.cod>60?T.amber:T.text, fontWeight:r.cod>60?700:400 }}>{r.cod}</td>
-                    <td style={{ padding:"6px 8px", color:r.nh4>5?T.red:r.nh4>4?T.amber:T.text, fontWeight:r.nh4>4?700:400 }}>{r.nh4}</td>
-                    <td style={{ padding:"6px 8px" }}><Pill label={ok?"ĐẠT":warn?"CẢNH BÁO":"VI PHẠM"} color={ok?T.green:T.amber} size={9}/></td>
-                  </tr>
-                );
-              })}
-            </tbody>
+        <Card>
+          <div style={{ fontSize:12, fontWeight:700, marginBottom:12 }}>Bảng kết quả quan trắc</div>
+          <table style={{ width:"100%", borderCollapse:"collapse" }}>
+            <thead><tr>{["Kỳ","pH","BOD₅","COD","NH₄⁺","Kết quả",""].map(h=><Th key={h}>{h}</Th>)}</tr></thead>
+            <tbody>{rows.map((r,i)=>(
+              <tr key={i}>
+                <Td style={{ fontWeight:600, color:T.text }}>{r.m}</Td>
+                <Td>{r.ph ?? "—"}</Td>
+                <Td style={{ color:r.bod5>lim.bod5?T.red:T.text }}>{r.bod5 ?? "—"}</Td>
+                <Td style={{ color:r.cod>lim.cod?T.red:pct(r.cod,lim.cod)>=limits.warnPct?T.amber:T.text }}>{r.cod ?? "—"}</Td>
+                <Td style={{ color:r.nh4>lim.nh4?T.red:pct(r.nh4,lim.nh4)>=limits.warnPct?T.amber:T.text }}>{r.nh4 ?? "—"}</Td>
+                <Td><Pill label={r.st} color={STATUS_COLOR(r.st)} size={9}/></Td>
+                <Td><DelBtn onClick={()=>setWw(s=>s.filter((_,j)=>j!==i))}/></Td>
+              </tr>
+            ))}</tbody>
           </table>
-        </div>
+          {!rows.length && <div style={{ color:T.dim, fontSize:11, padding:10 }}>Chưa có dữ liệu</div>}
+        </Card>
       </div>
     </div>
   );
@@ -1251,24 +1384,21 @@ function WastewaterModule() {
 // ═══════════════════════════════════════════════════════════════
 // MODULE: GRI REPORT
 // ═══════════════════════════════════════════════════════════════
-function GRIModule() {
+function GRIModule({ checklists, incidents }) {
+  const { energy, waste } = useEnv();
   const [year, setYear] = useState(2026);
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState(null);
-  const [exporting, setExporting] = useState(false);
-  const [exported, setExported] = useState(false);
 
   const generate = () => {
     setLoading(true);
     setTimeout(()=>{
-      const totalKwh = ENERGY_DATA.reduce((a,b)=>a+b.kwh,0);
-      const totalWater = ENERGY_DATA.reduce((a,b)=>a+b.water,0);
-      const s2 = totalKwh*0.4457/1000;
-      const s1do = ENERGY_DATA.reduce((a,b)=>a+b.kwh*0.00003,0);
-      const s1n2o = 0.033;
-      const ctnh = WASTE_DATA.reduce((a,b)=>a+b.ctnh,0);
-      const cn = WASTE_DATA.reduce((a,b)=>a+b.cn,0);
-      setReport({ totalKwh,totalWater,s2,s1do,s1n2o,total:s2+s1do+s1n2o,ctnh,cn });
+      const { kwh:totalKwh, s2, s1do, s1n2o, total } = ghg(energy);
+      const totalWater = sum(energy,"water");
+      const ctnh = sum(waste,"ctnh"), cn = sum(waste,"cn");
+      const tot = checklists.reduce((a,b)=>a+b.total,0);
+      const safety = tot ? checklists.reduce((a,b)=>a+b.pass,0)/tot*100 : null;
+      setReport({ totalKwh,totalWater,s2,s1do,s1n2o,total,ctnh,cn,safety,inc:incidents.length,incSerious:incidents.filter(i=>i.severity==="major"||i.severity==="critical").length });
       setLoading(false);
     }, 1300);
   };
@@ -1284,7 +1414,16 @@ function GRIModule() {
           <input type="number" value={year} onChange={e=>setYear(+e.target.value)} style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:9, padding:"9px 13px", color:T.text, fontSize:13, width:100, outline:"none", fontFamily:"inherit" }}/>
         </div>
         <Btn onClick={generate} loading={loading} color={T.violet}>⚡ Tổng hợp GRI từ tất cả module</Btn>
-        {report && <Btn onClick={()=>{setExporting(true);setTimeout(()=>{setExporting(false);setExported(true);setTimeout(()=>setExported(false),3000);},1200);}} loading={exporting} color={T.green}>{exported?"✓ File đã tạo!":"⬇ Xuất .docx"}</Btn>}
+        {report && <Btn onClick={()=>exportCSV(`gri-${year}`, [
+          { chi_tieu:"GRI 302-1 Điện (MWh)", gia_tri:fmt(report.totalKwh/1000,2) },
+          { chi_tieu:"GRI 303-1 Nước (m³)", gia_tri:fmt(report.totalWater,0) },
+          { chi_tieu:"GRI 305 Scope 1 NH₃→N₂O (tCO₂e)", gia_tri:fmt(report.s1n2o,6) },
+          { chi_tieu:"GRI 305 Scope 1 DO ước tính (tCO₂e)", gia_tri:fmt(report.s1do,3) },
+          { chi_tieu:"GRI 305 Scope 2 (tCO₂e)", gia_tri:fmt(report.s2,3) },
+          { chi_tieu:"GRI 306 CTNH (tấn)", gia_tri:fmt(report.ctnh,3) },
+          { chi_tieu:"GRI 306 CN thường (tấn)", gia_tri:fmt(report.cn,2) },
+          { chi_tieu:"GRI 403 Tuân thủ checklist (%)", gia_tri:report.safety==null?"":fmt(report.safety,1) },
+        ])} color={T.green}>⬇ Xuất CSV</Btn>}
       </div>
 
       {!report&&!loading&&(
@@ -1302,13 +1441,13 @@ function GRIModule() {
             <KPICard icon="🌫" label="Tổng CO₂e Scope 1+2" value={fmt(report.total,2)} unit="tCO₂e" color={T.violet}/>
             <KPICard icon="⚡" label="Điện YTD" value={fmt(report.totalKwh/1000,1)} unit="MWh" color={T.amber}/>
             <KPICard icon="☣" label="CTNH" value={fmt(report.ctnh,3)} unit="tấn" color={T.red}/>
-            <KPICard icon="🛡" label="Safety" value="96.1%" color={T.green}/>
+            <KPICard icon="🛡" label="Safety" value={report.safety==null?"—":fmt(report.safety,1)+"%"} color={T.green}/>
           </div>
           {[
             { code:"GRI 302-1", title:"Năng lượng tiêu thụ", color:T.amber, rows:[["Điện",`${fmt(report.totalKwh/1000,2)} MWh`,"EVN"],["Nước",`${fmt(report.totalWater,0)} m³`,"GRI 303-1"]] },
             { code:"GRI 305-1&2", title:"Phát thải KNK (NPK-specific)", color:T.violet, rows:[["Scope 1 — NH₃→N₂O",`${fmt(report.s1n2o,6)} tCO₂e`,"GWP=273 IPCC AR6"],["Scope 1 — Dầu DO",`${fmt(report.s1do,4)} tCO₂e`,"2.556 kgCO₂/lít"],["Scope 2 — EVN",`${fmt(report.s2,4)} tCO₂e`,"HF VN 0.4457"],["TỔNG",`${fmt(report.total,4)} tCO₂e`,""]] },
             { code:"GRI 306", title:"Chất thải", color:T.red, rows:[["CTNH",`${fmt(report.ctnh,3)} tấn`,"Chân Lý+Cao Gia Quý"],["CN",`${fmt(report.cn,2)} tấn`,"Tái chế/Chôn lấp"]] },
-            { code:"GRI 403-9", title:"An toàn & Nhà thầu", color:T.green, rows:[["Tuân thủ checklist","96.1%","Nội bộ+Nhà thầu"],["Tai nạn/Sự cố","2 (0 nghiêm trọng)","T1–T5/2026"]] },
+            { code:"GRI 403-9", title:"An toàn & Nhà thầu", color:T.green, rows:[["Tuân thủ checklist",report.safety==null?"—":`${fmt(report.safety,1)}%`,"Nội bộ+Nhà thầu"],["Sự cố/Vi phạm ghi nhận",`${report.inc} (${report.incSerious} nghiêm trọng)`,"Từ module Sự cố"]] },
           ].map(g=>(
             <div key={g.code} style={{ background:T.card, border:`1px solid ${g.color}33`, borderLeft:`4px solid ${g.color}`, borderRadius:12, padding:"14px 18px", marginBottom:10 }}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:10 }}>
@@ -1357,19 +1496,26 @@ const NAV_GROUPS = [
   }
 ];
 
-// Minimal stubs
-function EnergyModuleStub() {
-  const total = ENERGY_DATA.reduce((a,b)=>a+b.kwh,0);
+function EnergyModule() {
+  const { energy, setEnergy } = useEnv();
+  const [show, setShow] = useState(false);
+  const g = ghg(energy);
   return <div className="anim-fade">
     <div style={{ display:"flex",gap:10,flexWrap:"wrap",marginBottom:16 }}>
-      <KPICard icon="⚡" label="Điện YTD" value={(total/1000).toFixed(0)} unit="MWh" color={T.amber} sub="GRI 302-1"/>
-      <KPICard icon="💧" label="Nước YTD" value={(ENERGY_DATA.reduce((a,b)=>a+b.water,0)/1000).toFixed(1)} unit="ngàn m³" color={T.cyan} sub="GRI 303-1"/>
-      <KPICard icon="🌫" label="Scope 2" value={(total*0.4457/1000).toFixed(2)} unit="tCO₂e" color={T.violet} sub="HF VN 0.4457"/>
+      <KPICard icon="⚡" label="Điện YTD" value={(g.kwh/1000).toFixed(0)} unit="MWh" color={T.amber} sub="GRI 302-1"/>
+      <KPICard icon="💧" label="Nước YTD" value={(sum(energy,"water")/1000).toFixed(1)} unit="ngàn m³" color={T.cyan} sub="GRI 303-1"/>
+      <KPICard icon="🌫" label="Scope 2" value={g.s2.toFixed(2)} unit="tCO₂e" color={T.violet} sub={`Hệ số ${EF_GRID} tCO₂/MWh`}/>
     </div>
-    <div style={{ background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:"16px 16px 10px" }}>
+    <div style={{ display:"flex", gap:8, marginBottom:12 }}>
+      <Btn small onClick={()=>setShow(s=>!s)} color={T.amber}>+ Nhập tháng</Btn>
+      <Btn small outline color={T.green} onClick={()=>exportCSV("nang-luong", energy)}>Xuất CSV</Btn>
+    </div>
+    {show && <DataForm title="Số liệu tháng mới" onClose={()=>setShow(false)} onAdd={r=>setEnergy(s=>[...s, { co2:null, ...r }])}
+      fields={[{k:"m",l:"Kỳ (vd T6)",req:1},{k:"kwh",l:"Điện (kWh)",num:1,req:1},{k:"water",l:"Nước (m³)",num:1,req:1},{k:"npk",l:"NPK (tấn)",num:1,req:1}]}/>}
+    <Card style={{ padding:"16px 16px 10px", marginBottom:14 }}>
       <div style={{ fontSize:12,fontWeight:700,marginBottom:12 }}>Điện (kWh) & NPK sản lượng (tấn)</div>
       <ResponsiveContainer width="100%" height={200}>
-        <BarChart data={ENERGY_DATA}>
+        <BarChart data={energy}>
           <CartesianGrid strokeDasharray="3 3" stroke={T.border}/>
           <XAxis dataKey="m" tick={{ fontSize:9,fill:T.dim }}/>
           <YAxis yAxisId="l" tick={{ fontSize:9,fill:T.dim }}/>
@@ -1379,57 +1525,87 @@ function EnergyModuleStub() {
           <Bar yAxisId="r" dataKey="npk" fill={T.green} opacity={.7} radius={[4,4,0,0]} name="NPK tấn"/>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </Card>
+    <Card>
+      <table style={{ width:"100%", borderCollapse:"collapse" }}>
+        <thead><tr>{["Kỳ","Điện kWh","Nước m³","NPK tấn","kWh/tấn NPK",""].map(h=><Th key={h}>{h}</Th>)}</tr></thead>
+        <tbody>{energy.map((r,i)=>(
+          <tr key={i}><Td style={{ color:T.text,fontWeight:600 }}>{r.m}</Td><Td>{r.kwh?.toLocaleString()}</Td><Td>{r.water?.toLocaleString()}</Td><Td>{r.npk?.toLocaleString()}</Td>
+            <Td>{r.npk ? (r.kwh/r.npk).toFixed(1) : "—"}</Td><Td><DelBtn onClick={()=>setEnergy(s=>s.filter((_,j)=>j!==i))}/></Td></tr>
+        ))}</tbody>
+      </table>
+    </Card>
   </div>;
 }
 
-function ChemModuleStub() {
-  const CHEMS = [
-    {name:"NH₃",cas:"7664-41-7",stock:3400,min:1000,unit:"kg",ghs:"Toxic",loc:"Bồn NH3-1",cat:"Sản xuất NPK"},
-    {name:"H₂SO₄",cas:"7664-93-9",stock:1200,min:400,unit:"lít",ghs:"Corrosive",loc:"Bồn S1",cat:"Sản xuất NPK"},
-    {name:"NaOH",cas:"1310-73-2",stock:180,min:250,unit:"kg",ghs:"Corrosive",loc:"Kho B1",cat:"Xử lý nước"},
-    {name:"PAC",cas:"1327-41-9",stock:320,min:100,unit:"kg",ghs:"Irritant",loc:"Kho A2",cat:"Xử lý nước"},
-    {name:"Borax",cas:"1303-96-4",stock:850,min:200,unit:"kg",ghs:"Harmful",loc:"Kho A1",cat:"Phụ trợ"},
-    {name:"K₂Cr₂O₇",cas:"7778-50-9",stock:42,min:30,unit:"kg",ghs:"Toxic/CMR",loc:"Kho C1",cat:"Phân tích"},
-  ];
+function ChemModule() {
+  const { chems, setChems } = useEnv();
+  const [show, setShow] = useState(false);
   const GHS_C = {"Toxic":T.red,"Toxic/CMR":T.violet,"Corrosive":T.orange,"Harmful":T.amber,"Irritant":T.blue};
-  const low = CHEMS.filter(c=>c.stock<=c.min);
+  const low = chems.filter(c=>c.stock<=c.min);
+  const setStock = (i, v) => { const n = Number(v); if (Number.isFinite(n) && n>=0) setChems(s=>s.map((c,j)=>j===i?{ ...c, stock:n }:c)); };
   return <div className="anim-fade">
     <div style={{ display:"flex",gap:10,flexWrap:"wrap",marginBottom:16 }}>
-      <KPICard icon="🧪" label="Hóa chất" value={CHEMS.length} color={T.green} sub="GHS · Decision 367/2026"/>
+      <KPICard icon="🧪" label="Hóa chất" value={chems.length} color={T.green} sub="Theo dõi tồn kho · GHS"/>
       <KPICard icon="⚠" label="Dưới mức min" value={low.length} color={low.length?T.red:T.green} sub={low.map(c=>c.name).join(", ")||"Tất cả OK"}/>
-      <KPICard icon="🌍" label="Scope 1 NH₃→N₂O" value="0.033" unit="tCO₂e" color={T.violet} sub="GRI 305-1 · IPCC AR6"/>
+      <KPICard icon="🌍" label="Scope 1 NH₃→N₂O" value={N2O_NH3} unit="tCO₂e" color={T.violet} sub="GRI 305-1 · giá trị mẫu"/>
     </div>
     {low.length>0&&<AlertBox level="err" msg={`Cần nhập ngay: ${low.map(c=>`${c.name} (còn ${c.stock}${c.unit}, min ${c.min})`).join(" · ")}`}/>}
-    <Table heads={["Hóa chất","CAS","Danh mục","GHS","Tồn kho","Vị trí"]} rows={CHEMS.map((c,i)=>(
+    <div style={{ display:"flex", gap:8, marginBottom:12 }}>
+      <Btn small onClick={()=>setShow(s=>!s)}>+ Thêm hóa chất</Btn>
+      <Btn small outline color={T.green} onClick={()=>exportCSV("hoa-chat", chems)}>Xuất CSV</Btn>
+    </div>
+    {show && <DataForm title="Hóa chất mới" onClose={()=>setShow(false)} onAdd={r=>setChems(s=>[...s, { ghs:"Harmful", cat:"Phụ trợ", unit:"kg", ...Object.fromEntries(Object.entries(r).filter(([,v])=>v!==""&&v!==null)) }])}
+      fields={[{k:"name",l:"Tên",req:1},{k:"cas",l:"CAS"},{k:"cat",l:"Danh mục"},{k:"ghs",l:"GHS (Toxic/Corrosive/Harmful/Irritant)"},{k:"stock",l:"Tồn kho",num:1,req:1},{k:"min",l:"Mức min",num:1,req:1},{k:"unit",l:"Đơn vị"},{k:"loc",l:"Vị trí"}]}/>}
+    <Table heads={["Hóa chất","CAS","Danh mục","GHS","Tồn kho (sửa trực tiếp)","Vị trí",""]} rows={chems.map((c,i)=>(
       <tr key={i} style={{ background:c.stock<=c.min?T.red+"08":"transparent" }}>
         <TD><div style={{ fontWeight:700,color:T.text }}>{c.name}</div></TD>
         <TD><Mono c={T.sub}>{c.cas}</Mono></TD>
         <TD><Pill label={c.cat} color={T.blue} size={10}/></TD>
         <TD><Pill label={c.ghs} color={GHS_C[c.ghs]||T.sub} size={10}/></TD>
         <TD>
-          <div style={{ fontWeight:700,color:c.stock<=c.min?T.red:T.green }}>{c.stock.toLocaleString()} <span style={{ fontSize:10,color:T.sub }}>{c.unit}</span></div>
+          <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+            <input aria-label={`Tồn kho ${c.name}`} type="number" min="0" step="any" value={c.stock} onChange={e=>setStock(i,e.target.value)}
+              style={{ width:80, background:T.ghost, border:`1px solid ${T.border}`, borderRadius:7, padding:"4px 6px", color:c.stock<=c.min?T.red:T.green, fontWeight:700, fontSize:12 }}/>
+            <span style={{ fontSize:10,color:T.sub }}>{c.unit}</span>
+          </div>
           <ProgressBar val={c.stock} max={c.min*3.5} color={c.stock<=c.min?T.red:T.green} h={3}/>
           <div style={{ fontSize:9,color:T.dim,marginTop:2 }}>Min: {c.min}</div>
         </TD>
         <TD style={{ color:T.sub,fontSize:11 }}>{c.loc}</TD>
+        <TD><DelBtn onClick={()=>setChems(s=>s.filter((_,j)=>j!==i))}/></TD>
       </tr>
     ))}/>
   </div>;
 }
 
-function WasteModuleStub() {
-  const totals = { ctnh:WASTE_DATA.reduce((a,b)=>a+b.ctnh,0), cn:WASTE_DATA.reduce((a,b)=>a+b.cn,0), sh:WASTE_DATA.reduce((a,b)=>a+b.sh,0) };
+function WasteModule() {
+  const { waste, setWaste, ctnh, setCtnh } = useEnv();
+  const [showM, setShowM] = useState(false);
+  const [showC, setShowC] = useState(false);
+  const totals = { ctnh:sum(waste,"ctnh"), cn:sum(waste,"cn"), sh:sum(waste,"sh") };
+  const handed = sum(ctnh,"kg")/1000;
   return <div className="anim-fade">
     <div style={{ display:"flex",gap:10,flexWrap:"wrap",marginBottom:16 }}>
-      <KPICard icon="☣" label="CTNH YTD" value={totals.ctnh.toFixed(3)} unit="tấn" color={T.red} sub="GRI 306-2 · TT 02/2022"/>
+      <KPICard icon="☣" label="CTNH YTD" value={totals.ctnh.toFixed(3)} unit="tấn" color={T.red} sub="GRI 306-2"/>
       <KPICard icon="🗑" label="CN thường YTD" value={totals.cn.toFixed(1)} unit="tấn" color={T.amber} sub="GRI 306-3"/>
       <KPICard icon="♻" label="Sinh hoạt" value={totals.sh.toFixed(1)} unit="tấn" color={T.sub} sub="Phân loại tại nguồn"/>
+      <KPICard icon="🚛" label="CTNH đã chuyển giao" value={handed.toFixed(3)} unit="tấn" color={Math.abs(handed-totals.ctnh)<0.0005?T.green:T.amber} sub={Math.abs(handed-totals.ctnh)<0.0005?"Khớp sổ tháng":`Lệch ${(totals.ctnh-handed).toFixed(3)} tấn so với tổng tháng`}/>
     </div>
-    <div style={{ background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:"16px 16px 10px" }}>
-      <div style={{ fontSize:12,fontWeight:700,marginBottom:12 }}>CTNH theo tháng (tấn)</div>
+    <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap" }}>
+      <Btn small onClick={()=>setShowM(s=>!s)} color={T.amber}>+ Nhập tháng</Btn>
+      <Btn small onClick={()=>setShowC(s=>!s)} color={T.red}>+ Chứng từ CTNH</Btn>
+      <Btn small outline color={T.green} onClick={()=>exportCSV("chat-thai-thang", waste)}>Xuất tháng</Btn>
+      <Btn small outline color={T.green} onClick={()=>exportCSV("so-ctnh", ctnh)}>Xuất sổ CTNH</Btn>
+    </div>
+    {showM && <DataForm title="Khối lượng tháng (tấn)" onClose={()=>setShowM(false)} onAdd={r=>setWaste(s=>[...s, r])}
+      fields={[{k:"m",l:"Kỳ (vd T6)",req:1},{k:"ctnh",l:"CTNH",num:1,req:1},{k:"cn",l:"CN thường",num:1,req:1},{k:"sh",l:"Sinh hoạt",num:1,req:1}]}/>}
+    {showC && <DataForm title="Chứng từ chuyển giao CTNH" onClose={()=>setShowC(false)} onAdd={r=>setCtnh(s=>[...s, r])}
+      fields={[{k:"date",l:"Ngày (dd/mm/yyyy)",req:1},{k:"name",l:"Tên CTNH",req:1},{k:"code",l:"Mã CTNH"},{k:"kg",l:"Khối lượng (kg)",num:1,req:1},{k:"carrier",l:"Đơn vị thu gom",req:1},{k:"voucher",l:"Số chứng từ"}]}/>}
+    <Card style={{ padding:"16px 16px 10px", marginBottom:14 }}>
+      <div style={{ fontSize:12,fontWeight:700,marginBottom:12 }}>Chất thải theo tháng (tấn)</div>
       <ResponsiveContainer width="100%" height={180}>
-        <BarChart data={WASTE_DATA}>
+        <BarChart data={waste}>
           <CartesianGrid strokeDasharray="3 3" stroke={T.border}/>
           <XAxis dataKey="m" tick={{ fontSize:9,fill:T.dim }}/>
           <YAxis tick={{ fontSize:9,fill:T.dim }}/>
@@ -1438,7 +1614,18 @@ function WasteModuleStub() {
           <Bar dataKey="cn" fill={T.amber} opacity={.7} radius={[4,4,0,0]} name="CN thường (tấn)"/>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </Card>
+    <Card>
+      <div style={{ fontSize:12,fontWeight:700,marginBottom:10 }}>Sổ chuyển giao CTNH</div>
+      <table style={{ width:"100%", borderCollapse:"collapse" }}>
+        <thead><tr>{["Ngày","CTNH","Mã","kg","Đơn vị thu gom","Chứng từ",""].map(h=><Th key={h}>{h}</Th>)}</tr></thead>
+        <tbody>{ctnh.map((r,i)=>(
+          <tr key={i}><Td>{r.date}</Td><Td style={{ color:T.text }}>{r.name}</Td><Td>{r.code||"—"}</Td><Td>{r.kg}</Td><Td>{r.carrier}</Td><Td>{r.voucher||"—"}</Td>
+            <Td><DelBtn onClick={()=>setCtnh(s=>s.filter((_,j)=>j!==i))}/></Td></tr>
+        ))}</tbody>
+      </table>
+      {!ctnh.length && <div style={{ color:T.dim, fontSize:11, padding:10 }}>Chưa có chứng từ. Nhập để đối chiếu với tổng CTNH tháng.</div>}
+    </Card>
   </div>;
 }
 
@@ -1449,6 +1636,14 @@ export default function App() {
   const [checklists, setChecklists] = useState(initChecklists);
   const [ptw, setPTW] = useState(initPTW);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [energy, setEnergy] = useLocal("hse_energy_v1", ENERGY_DATA);
+  const [ww, setWw] = useLocal("hse_ww_v1", WW_DATA);
+  const [waste, setWaste] = useLocal("hse_waste_v1", WASTE_DATA);
+  const [chems, setChems] = useLocal("hse_chems_v1", SEED_CHEMS);
+  const [ctnh, setCtnh] = useLocal("hse_ctnh_v1", []);
+  const [limits, setLimits] = useLocal("hse_limits_v1", DEFAULT_LIMITS);
+  const env = { energy,setEnergy, ww,setWw, waste,setWaste, chems,setChems, ctnh,setCtnh, limits,setLimits };
+  useEffect(()=>{ if (window.innerWidth<760) setSidebarCollapsed(true); }, []); // điện thoại: sidebar thu gọn sẵn
 
   // Live badges
   const badges = {
@@ -1460,11 +1655,11 @@ export default function App() {
   const render = () => {
     switch(active) {
       case "dashboard":   return <DashboardModule contractors={contractors} incidents={incidents} checklists={checklists} ptw={ptw} setActive={setActive}/>;
-      case "chemicals":   return <ChemModuleStub/>;
+      case "chemicals":   return <ChemModule/>;
       case "wastewater":  return <WastewaterModule/>;
-      case "energy":      return <EnergyModuleStub/>;
-      case "waste":       return <WasteModuleStub/>;
-      case "gri":         return <GRIModule/>;
+      case "energy":      return <EnergyModule/>;
+      case "waste":       return <WasteModule/>;
+      case "gri":         return <GRIModule checklists={checklists} incidents={incidents}/>;
       case "contractors": return <ContractorModule contractors={contractors} setContractors={setContractors} ptw={ptw} setPTW={setPTW}/>;
       case "safety":      return <SafetyModule checklists={checklists} setChecklists={setChecklists} incidents={incidents} setIncidents={setIncidents}/>;
       case "incidents":   return <SafetyModule checklists={checklists} setChecklists={setChecklists} incidents={incidents} setIncidents={setIncidents}/>;
@@ -1473,11 +1668,15 @@ export default function App() {
   };
 
   const curNav = NAV_GROUPS.flatMap(g=>g.items).find(n=>n.id===active);
-  const time = new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+  // Giờ/ngày chỉ tính sau khi mount: tránh lệch HTML server–client (hydration error)
+  const [now, setNow] = useState(null);
+  useEffect(()=>{ setNow(new Date()); }, []);
+  const time = now ? now.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}) : "";
 
   return (
-    <div style={{ display:"flex", height:"100vh", background:T.bg, overflow:"hidden" }}>
-      <style>{CSS}</style>
+    <EnvCtx.Provider value={env}>
+    <div style={{ display:"flex", height:"100dvh", background:T.bg, overflow:"hidden" }}>
+      <style dangerouslySetInnerHTML={{ __html:CSS }}/>
 
       {/* SIDEBAR */}
       <aside style={{ width:sidebarCollapsed?64:220, background:T.surface, borderRight:`1px solid ${T.border}`, display:"flex", flexDirection:"column", flexShrink:0, transition:"width .25s ease", overflow:"hidden" }}>
@@ -1562,10 +1761,10 @@ export default function App() {
           <div style={{ flex:1 }}>
             <Syne s={15}>{curNav?.icon} {curNav?.label}</Syne>
             <div style={{ fontSize:10, color:T.sub, marginTop:2, fontFamily:"'DM Mono',monospace" }}>
-              Nhà máy Phân bón Bình Điền · Long An · {new Date().toLocaleDateString("vi-VN")}
+              Nhà máy Phân bón Bình Điền · Long An · {now ? now.toLocaleDateString("vi-VN") : ""}
             </div>
           </div>
-          <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+          <div className="hdr-tags" style={{ display:"flex", gap:6, alignItems:"center" }}>
             {[{l:"QCVN 40:2011/A",c:T.cyan},{l:"GRI Standards",c:T.violet},{l:"ISO 14001",c:T.green}].map(t=>(
               <Pill key={t.l} label={t.l} color={t.c} size={9}/>
             ))}
@@ -1581,5 +1780,6 @@ export default function App() {
         </main>
       </div>
     </div>
+    </EnvCtx.Provider>
   );
 }
