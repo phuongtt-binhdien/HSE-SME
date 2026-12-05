@@ -126,6 +126,13 @@
       "source": "JuliusBrussee/caveman",
       "sourceType": "github"
     },
+    "playwright-skill": {
+      "commit": "dd47a6a023e249eb1b36e9e943eab89d0900865d",
+      "computedHash": "11a5e9fbfdb24afdd7f7a682711f68a9caa6be91b70d8531e578fdce438e0fad",
+      "skillPath": "skills/playwright-skill/SKILL.md",
+      "source": "lackeyjb/playwright-skill",
+      "sourceType": "github"
+    },
     "safe-refactor": {
       "commit": "c1b12c1771c2314a7f2ea0ec7d503f50e323f6c4",
       "computedHash": "709db1dfde3fe3baa362ecdb3f1f3c0be27587358242737dfa4ca82a23744269",
