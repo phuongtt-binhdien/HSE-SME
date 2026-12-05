@@ -567,6 +567,13 @@
       "source": "greensock/gsap-skills",
       "sourceType": "github"
     },
+    "gstack": {
+      "commit": "a67d9533bc0338ed088689bb6b41354887f45488",
+      "computedHash": "0baaa2147a4e173689f462c9308155b4d6e52c3460db71b9755e509d5cfc3fe3",
+      "skillPath": "SKILL.md",
+      "source": "garrytan/gstack",
+      "sourceType": "github"
+    },
     "handoff": {
       "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
       "computedHash": "47d7554158445b2469fed73e6402c8f0752d5e24eaf84b112850a12cb3c10c48",
