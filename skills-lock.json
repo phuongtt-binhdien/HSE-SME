@@ -434,6 +434,13 @@
       "source": "thedotmack/claude-mem",
       "sourceType": "github"
     },
+    "napkin": {
+      "commit": "27fa60a895de4383b26a539136bc983155cb979c",
+      "computedHash": "97ce1d784e8e0484d998c25515326c6f3d60a5483a61272cc77a262a59567d80",
+      "skillPath": "SKILL.md",
+      "source": "blader/napkin",
+      "sourceType": "github"
+    },
     "oh-my-issues": {
       "commit": "b1887292f0eb8026d74f7c23f32c1ca879291e70",
       "computedHash": "86c15a9e1a52f7b6ca8cfbfef1546eec1850dda234864b24a9233ad939d6b8eb",
