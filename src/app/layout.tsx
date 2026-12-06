@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
   title: "HSE Platform — Bình Điền NPK",
   description: "Hệ thống quản lý môi trường, an toàn, nhà thầu — Nhà máy Phân bón Bình Điền",
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#05080f" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

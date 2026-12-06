@@ -157,6 +157,14 @@ input::placeholder,textarea::placeholder{color:${T.dim}!important;}
 .anim-slide{animation:slideIn .22s ease-out}
 .skeleton{background:linear-gradient(90deg,${T.border} 25%,${T.ghost} 50%,${T.border} 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;}
 button:active{transform:scale(.97)!important;}
+@media (max-width:820px){
+  input,select,textarea{font-size:16px!important;}
+  [style*="grid-template-columns:"]:not([style*="auto-fit"]):not([style*="auto-fill"]){grid-template-columns:minmax(0,1fr)!important;}
+  main table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
+  main img,main svg,main canvas{max-width:100%;}
+  main pre{white-space:pre-wrap;word-break:break-word;}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
 `;
 
 // ═══════════════════════════════════════════════════════════════
@@ -2806,14 +2814,30 @@ export default function App() {
   return <AuthProvider><AuthGate><AppInner/></AuthGate></AuthProvider>;
 }
 
+function useIsMobile(bp = 820) {
+  const [m, setM] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const q = window.matchMedia(`(max-width:${bp}px)`);
+    const f = () => setM(q.matches); f();
+    q.addEventListener ? q.addEventListener("change", f) : q.addListener(f);
+    return () => { q.removeEventListener ? q.removeEventListener("change", f) : q.removeListener(f); };
+  }, [bp]);
+  return m;
+}
+
 function AppInner() {
   const auth = useAuth();
+  const isMobile = useIsMobile();
+  const [drawer, setDrawer] = useState(false);
   const [active, setActive] = useState("dashboard");
   const [contractors, setContractors] = useState(initContractors);
   const [incidents, setIncidents] = useState(initIncidents);
   const [checklists, setChecklists] = useState(initChecklists);
   const [ptw, setPTW] = useState(initPTW);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sc = isMobile ? false : sidebarCollapsed;
+  useEffect(() => { setDrawer(false); }, [active, isMobile]);
 
   // Live badges
   const badges = {
@@ -2870,23 +2894,24 @@ function AppInner() {
   const time = new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
 
   return (
-    <div style={{ display:"flex", height:"100vh", background:T.bg, overflow:"hidden" }}>
+    <div style={{ display:"flex", height:"100dvh", minHeight:"100vh", background:T.bg, overflow:"hidden" }}>
       <style>{CSS}</style>
 
+      {isMobile && drawer && <div onClick={()=>setDrawer(false)} aria-hidden="true" style={{ position:"fixed", inset:0, background:"#000a", zIndex:55 }}/>}
       {/* SIDEBAR */}
-      <aside style={{ width:sidebarCollapsed?64:220, background:T.surface, borderRight:`1px solid ${T.border}`, display:"flex", flexDirection:"column", flexShrink:0, transition:"width .25s ease", overflow:"hidden" }}>
+      <aside aria-label="Điều hướng" style={{ width:sc?64:(isMobile?288:220), ...(isMobile?{ position:"fixed", top:0, bottom:0, left:0, zIndex:60, transform:drawer?"translateX(0)":"translateX(-104%)", transition:"transform .22s ease", boxShadow:drawer?"0 0 48px #000c":"none", paddingTop:"env(safe-area-inset-top)" }:{}), background:T.surface, borderRight:`1px solid ${T.border}`, display:"flex", flexDirection:"column", flexShrink:0, transition:isMobile?"transform .22s ease":"width .25s ease", overflow:"hidden" }}>
         {/* Brand */}
-        <div style={{ padding:sidebarCollapsed?"14px 8px":"18px 16px", borderBottom:`1px solid ${T.border}`, flexShrink:0 }}>
+        <div style={{ padding:sc?"14px 8px":"18px 16px", borderBottom:`1px solid ${T.border}`, flexShrink:0 }}>
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <div style={{ width:32, height:32, borderRadius:8, background:G.green, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, flexShrink:0 }}>🏭</div>
-            {!sidebarCollapsed && (
+            {!sc && (
               <div>
                 <div style={{ fontFamily:"'Syne',sans-serif", fontSize:13, fontWeight:800, color:T.green, letterSpacing:"-.3px" }}>HSE PLATFORM</div>
                 <div style={{ fontSize:9, color:T.dim, marginTop:1 }}>Bình Điền · NPK</div>
               </div>
             )}
           </div>
-          {!sidebarCollapsed && (
+          {!sc && (
             <div style={{ marginTop:10, display:"flex", alignItems:"center", gap:6 }}>
               <Dot color={T.green} pulse size={6}/>
               <span style={{ fontSize:9, color:T.green, fontFamily:"'DM Mono',monospace" }}>2986/GPMT-STNMT</span>
@@ -2898,7 +2923,7 @@ function AppInner() {
         <nav style={{ flex:1, overflowY:"auto", padding:"10px 8px" }}>
           {navGroups.map(grp=>(
             <div key={grp.group} style={{ marginBottom:12 }}>
-              {!sidebarCollapsed && (
+              {!sc && (
                 <div style={{ fontSize:9, fontWeight:700, color:T.dim, textTransform:"uppercase", letterSpacing:".8px", padding:"4px 8px 6px" }}>{grp.group}</div>
               )}
               {grp.items.map(item=>{
@@ -2907,7 +2932,7 @@ function AppInner() {
                 return (
                   <button key={item.id} onClick={()=>setActive(item.id)} style={{
                     width:"100%", display:"flex", alignItems:"center", gap:8,
-                    padding:`9px ${sidebarCollapsed?"10px":"12px"}`,
+                    padding:isMobile?`12px 12px`:`9px ${sc?"10px":"12px"}`, minHeight:isMobile?44:undefined,
                     borderRadius:10, marginBottom:2,
                     background:isActive?`${T.green}18`:"transparent",
                     border:`1px solid ${isActive?T.green+"33":"transparent"}`,
@@ -2915,16 +2940,16 @@ function AppInner() {
                     fontSize:12, fontWeight:isActive?700:500,
                     cursor:"pointer", fontFamily:"'Outfit',sans-serif",
                     transition:"all .12s", textAlign:"left",
-                    justifyContent:sidebarCollapsed?"center":"flex-start",
+                    justifyContent:sc?"center":"flex-start",
                     position:"relative",
                   }}>
                     <span style={{ fontSize:15, flexShrink:0 }}>{item.icon}</span>
-                    {!sidebarCollapsed && <span style={{ flex:1, overflow:"hidden", whiteSpace:"nowrap" }}>{item.label}</span>}
-                    {!sidebarCollapsed && auth.service(item.id) && !auth.hasPass(item.id) && <span title="Dùng credit" style={{ fontSize:10 }}>💎</span>}
-                    {!sidebarCollapsed && badgeCount>0 && (
+                    {!sc && <span style={{ flex:1, overflow:"hidden", whiteSpace:"nowrap" }}>{item.label}</span>}
+                    {!sc && auth.service(item.id) && !auth.hasPass(item.id) && <span title="Dùng credit" style={{ fontSize:10 }}>💎</span>}
+                    {!sc && badgeCount>0 && (
                       <span style={{ background:T.red, color:"#fff", fontSize:9, fontWeight:800, padding:"1px 6px", borderRadius:10, flexShrink:0 }}>{badgeCount}</span>
                     )}
-                    {sidebarCollapsed && badgeCount>0 && (
+                    {sc && badgeCount>0 && (
                       <span style={{ position:"absolute", top:4, right:4, width:8, height:8, borderRadius:"50%", background:T.red }}/>
                     )}
                   </button>
@@ -2936,10 +2961,17 @@ function AppInner() {
 
         {/* Footer */}
         <div style={{ padding:"10px 8px 14px", borderTop:`1px solid ${T.border}`, flexShrink:0 }}>
+          {isMobile ? (
+            <div style={{ display:"flex", gap:8 }}>
+              <button onClick={()=>setDrawer(false)} style={{ flex:1, minHeight:44, background:T.ghost, border:`1px solid ${T.border}`, borderRadius:9, color:T.sub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Đóng</button>
+              <button onClick={async()=>{ await auth.api.signOut(); auth.reload(); }} style={{ flex:1, minHeight:44, background:"transparent", border:`1px solid ${T.border}`, borderRadius:9, color:T.sub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Đăng xuất</button>
+            </div>
+          ) : (
           <button onClick={()=>setSidebarCollapsed(s=>!s)} style={{ width:"100%", background:T.ghost, border:`1px solid ${T.border}`, borderRadius:9, padding:"7px", cursor:"pointer", color:T.sub, fontSize:11, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
-            {sidebarCollapsed?"→":"← Thu"} {!sidebarCollapsed&&"sidebar"}
+            {sc?"→":"← Thu"} {!sc&&"sidebar"}
           </button>
-          {!sidebarCollapsed && (
+          )}
+          {!sc && (
             <div style={{ marginTop:10, fontSize:9, color:T.dim, paddingLeft:4, lineHeight:1.8, fontFamily:"'DM Mono',monospace" }}>
               <div>ISO 14001:2015 ✓</div>
               <div>QCVN 40:2011/A</div>
@@ -2953,29 +2985,42 @@ function AppInner() {
       {/* MAIN */}
       <div style={{ flex:1, display:"flex", flexDirection:"column", overflow:"hidden" }}>
         {/* Top bar */}
-        <header style={{ background:T.surface, borderBottom:`1px solid ${T.border}`, padding:"13px 26px", display:"flex", alignItems:"center", gap:14, flexShrink:0 }}>
-          <div style={{ flex:1 }}>
-            <Syne s={15}>{curNav?.icon} {curNav?.label}</Syne>
-            <div style={{ fontSize:10, color:T.sub, marginTop:2, fontFamily:"'DM Mono',monospace" }}>
-              Nhà máy Phân bón Bình Điền · Long An · {new Date().toLocaleDateString("vi-VN")}
+        <header style={{ background:T.surface, borderBottom:`1px solid ${T.border}`, padding:isMobile?"calc(env(safe-area-inset-top) + 8px) 12px 8px":"13px 26px", display:"flex", alignItems:"center", gap:isMobile?8:14, flexShrink:0 }}>
+          {isMobile && <button aria-label="Mở menu" onClick={()=>setDrawer(true)} style={{ width:44, height:44, flexShrink:0, background:T.ghost, border:`1px solid ${T.border}`, borderRadius:10, color:T.text, fontSize:20, cursor:"pointer" }}>☰</button>}
+          <div style={{ flex:1, minWidth:0 }}>
+            <div style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}><Syne s={isMobile?14:15}>{curNav?.icon} {curNav?.label}</Syne></div>
+            <div style={{ fontSize:10, color:T.sub, marginTop:2, fontFamily:"'DM Mono',monospace", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+              {isMobile ? "Bình Điền · Long An" : "Nhà máy Phân bón Bình Điền · Long An"} · {new Date().toLocaleDateString("vi-VN")}
             </div>
           </div>
-          <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-            {[{l:"QCVN 40:2011/A",c:T.cyan},{l:"GRI Standards",c:T.violet},{l:"ISO 14001",c:T.green}].map(t=>(
+          <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
+            {!isMobile && [{l:"QCVN 40:2011/A",c:T.cyan},{l:"GRI Standards",c:T.violet},{l:"ISO 14001",c:T.green}].map(t=>(
               <Pill key={t.l} label={t.l} color={t.c} size={9}/>
             ))}
-            <div style={{ width:1, height:20, background:T.border, margin:"0 4px" }}/>
-            <div style={{ fontSize:10, color:T.sub, fontFamily:"'DM Mono',monospace" }}>{time}</div>
-            <button onClick={()=>setActive("wallet")} title="Ví credit" style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:16, padding:"4px 10px", color:T.green, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"'DM Mono',monospace" }}>💳 {auth.me?.balance ?? 0} credit</button>
-            <div title={auth.me?.email} style={{ width:30, height:30, borderRadius:"50%", background:G.green, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:700, color:"#04120d" }}>{(auth.me?.profile?.full_name || auth.me?.email || "?").trim().charAt(0).toUpperCase()}</div>
-            <button onClick={async()=>{ await auth.api.signOut(); auth.reload(); }} style={{ background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"4px 9px", color:T.sub, fontSize:11, cursor:"pointer" }}>Đăng xuất</button>
+            {!isMobile && <div style={{ width:1, height:20, background:T.border, margin:"0 4px" }}/>}
+            {!isMobile && <div style={{ fontSize:10, color:T.sub, fontFamily:"'DM Mono',monospace" }}>{time}</div>}
+            <button onClick={()=>setActive("wallet")} title="Ví credit" aria-label="Ví credit" style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:16, padding:isMobile?"10px 10px":"4px 10px", minHeight:isMobile?44:undefined, color:T.green, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"'DM Mono',monospace" }}>💳 {auth.me?.balance ?? 0}{isMobile?"":" credit"}</button>
+            {!isMobile && <div title={auth.me?.email} style={{ width:30, height:30, borderRadius:"50%", background:G.green, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:700, color:"#04120d" }}>{(auth.me?.profile?.full_name || auth.me?.email || "?").slice(0,1).toUpperCase()}</div>}
+            {!isMobile && <button onClick={async()=>{ await auth.api.signOut(); auth.reload(); }} style={{ background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"4px 9px", color:T.sub, fontSize:11, cursor:"pointer" }}>Đăng xuất</button>}
           </div>
         </header>
 
         {/* Content */}
-        <main style={{ flex:1, overflowY:"auto", padding:"22px 26px", background:T.bg }}>
+        <main style={{ flex:1, overflowY:"auto", overflowX:"hidden", padding:isMobile?"14px 12px calc(88px + env(safe-area-inset-bottom))":"22px 26px", background:T.bg }}>
           {render()}
         </main>
+        {isMobile && (
+          <nav aria-label="Điều hướng nhanh" style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:50, display:"flex", background:T.surface, borderTop:`1px solid ${T.border}`, paddingBottom:"env(safe-area-inset-bottom)" }}>
+            {[{id:"dashboard",icon:"⬛",label:"Tổng quan"},{id:"collect",icon:"📡",label:"Nhập liệu"},{id:"waste",icon:"🗑",label:"Chất thải"},{id:"incidents",icon:"🚨",label:"Sự cố",badge:badges.incopen}].map(t=>{
+              const on = active===t.id || (t.id==="incidents"&&active==="safety");
+              return <button key={t.id} onClick={()=>setActive(t.id)} aria-label={t.label} aria-current={on?"page":undefined} style={{ flex:1, minHeight:56, background:"transparent", border:"none", color:on?T.green:T.sub, fontSize:10, fontFamily:"'Outfit',sans-serif", fontWeight:on?700:500, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2, position:"relative" }}>
+                <span style={{ fontSize:19 }}>{t.icon}</span>{t.label}
+                {t.badge>0 && <span style={{ position:"absolute", top:6, left:"56%", background:T.red, color:"#fff", fontSize:9, fontWeight:800, padding:"0 5px", borderRadius:9 }}>{t.badge}</span>}
+              </button>;
+            })}
+            <button onClick={()=>setDrawer(true)} aria-label="Thêm" style={{ flex:1, minHeight:56, background:"transparent", border:"none", color:T.sub, fontSize:10, fontFamily:"'Outfit',sans-serif", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2 }}><span style={{ fontSize:19 }}>☰</span>Thêm</button>
+          </nav>
+        )}
       </div>
     </div>
   );
