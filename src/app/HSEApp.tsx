@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { T, G, CSS, Mono, Syne, Pill, Dot, Divider, Spinner, KPICard, StatusChip, SevPill, TypePill, ProgressBar, Field, inputStyle, Input, Select, Btn, Table, TD, Modal, AlertBox, SectionHeader, ChartTip } from "./ui.tsx";
+import { ErrorBoundary, T, G, CSS, Mono, Syne, Pill, Dot, Divider, Spinner, KPICard, StatusChip, SevPill, TypePill, ProgressBar, Field, inputStyle, Input, Select, Btn, Table, TD, Modal, AlertBox, SectionHeader, ChartTip } from "./ui.tsx";
 import { AreaChart, Area, BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts";
 import { buildModel, maxOnCenterline, sigmas, windExponent, emissionRateFromStack, celsiusToK, STABILITY_LABELS, X_MIN, U_MIN,
   screenWorstCase, screenAtDistance, SCREEN_WINDS, actualFlow, normalFlow, exitVelocity, gepHeight,
@@ -698,7 +698,7 @@ function SafetyModule({ checklists, setChecklists, incidents, setIncidents }) {
   return (
     <div className="anim-fade">
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:16 }}>
-        <KPICard icon="✅" label="Tuân thủ TB" value={`${avgPct}%`} color={Number(avgPct)>=90?T.green:T.amber} sub="GRI 403-9 · T5/2026"/>
+        <KPICard icon="✅" label="Tuân thủ TB" value={`${avgPct}%`} color={Number(avgPct)>=90?T.green:T.amber} sub="GRI 403-9"/>
         <KPICard icon="❌" label="Hạng mục không đạt" value={totalFail} color={totalFail?T.amber:T.green} sub="Cần khắc phục"/>
         <KPICard icon="🚨" label="Sự cố đang mở" value={openInc} color={openInc?T.red:T.green} sub="INC tháng 5"/>
         <KPICard icon="📋" label="Checklist hoàn thành" value={`${checklists.filter(c=>c.done).length}/${checklists.length}`} color={T.blue}/>
@@ -2180,6 +2180,7 @@ function AppInner() {
   const auth = useAuth();
   const isMobile = useIsMobile();
   const [drawer, setDrawer] = useState(false);
+  useEffect(() => { try { if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.Capacitor) navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch (e) {} }, []);
   const [active, setActive] = useState("dashboard");
   const empty = isEmptyStart();
   const [contractors, setContractors] = usePersisted("hse-ops-contractors-v1", () => (empty ? [] : initContractors));
@@ -2235,7 +2236,7 @@ function AppInner() {
     }
   };
 
-  const render = () => <PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate>;
+  const render = () => <ErrorBoundary key={active}><PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate></ErrorBoundary>;
 
   const navGroups = [...NAV_GROUPS, { group:"👤 Tài Khoản", items:[
     { id:"backup", icon:"💾", label:"Sao lưu dữ liệu" },

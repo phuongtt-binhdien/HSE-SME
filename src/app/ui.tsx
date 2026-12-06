@@ -42,7 +42,6 @@ export const G = {
 // GLOBAL CSS
 // ═══════════════════════════════════════════════════════════════
 export const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:${T.bg};color:${T.text};font-family:'Outfit',sans-serif;}
 ::-webkit-scrollbar{width:4px;height:4px;}
@@ -295,3 +294,21 @@ export const ChartTip = ({ active, payload, label }) => {
   );
 };
 
+
+import React from "react";
+/** Bắt lỗi từng tab: một mô-đun hỏng không làm trắng cả ứng dụng. */
+export class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err, info) { try { console.error("Lỗi mô-đun", err, info?.componentStack); } catch (e) {} }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <div role="alert" style={{ background: T.card, border: `1px solid ${T.red}55`, borderRadius: 14, padding: 20, maxWidth: 560, margin: "40px auto" }}>
+        <div style={{ fontWeight: 800, color: T.red, marginBottom: 8 }}>Mô-đun này gặp lỗi</div>
+        <div style={{ fontSize: 12, color: T.sub, marginBottom: 14, lineHeight: 1.6 }}>Các mục khác vẫn dùng được. Dữ liệu đã nhập không bị mất. Chi tiết: {String(this.state.err?.message || this.state.err).slice(0, 200)}</div>
+        <button onClick={() => this.setState({ err: null })} style={{ minHeight: 44, padding: "0 16px", background: T.green + "22", color: T.green, border: `1px solid ${T.green}66`, borderRadius: 10, cursor: "pointer", fontWeight: 700 }}>Thử lại</button>
+      </div>
+    );
+  }
+}
