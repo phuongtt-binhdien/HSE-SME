@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Giao diện dùng chung: màu, CSS toàn cục, thành phần cơ bản (tách từ HSEApp.tsx).
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
@@ -76,33 +76,33 @@ button:active{transform:scale(.97)!important;}
 // ═══════════════════════════════════════════════════════════════
 // PRIMITIVE COMPONENTS
 // ═══════════════════════════════════════════════════════════════
-export const Mono = ({ c, s=11, w=600, children }) => (
+export const Mono = ({ c, s=11, w=600, children }: any) => (
   <span style={{ fontFamily:"'DM Mono',monospace", fontSize:s, color:c||T.sub, fontWeight:w }}>{children}</span>
 );
 
-export const Syne = ({ s=14, w=700, c, children, style={} }) => (
+export const Syne = ({ s=14, w=700, c, children, style={} }: any) => (
   <span style={{ fontFamily:"'Syne',sans-serif", fontSize:s, fontWeight:w, color:c||T.text, ...style }}>{children}</span>
 );
 
-export function Pill({ label, color, bg, size=10 }) {
+export function Pill({ label, color, bg, size=10 }: any) {
   return <span style={{ fontSize:size, fontWeight:700, color, background:bg||color+"20", padding:`${size>10?"3px 9px":"2px 7px"}`, borderRadius:20, whiteSpace:"nowrap", letterSpacing:".3px" }}>{label}</span>;
 }
 
-export function Dot({ color, pulse=false, size=7 }) {
+export function Dot({ color, pulse=false, size=7 }: any) {
   return <span style={{ display:"inline-block", width:size, height:size, borderRadius:"50%", background:color, boxShadow:pulse?`0 0 8px ${color}66`:"none", animation:pulse?"pulseGlow 2s ease-in-out infinite":"none", flexShrink:0 }} />;
 }
 
-export function Divider({ margin="12px 0" }) {
+export function Divider({ margin="12px 0" }: any) {
   return <div style={{ height:1, background:T.border, margin }} />;
 }
 
-export function Spinner({ size=16, color=T.green }) {
+export function Spinner({ size=16, color=T.green }: any) {
   return <span style={{ display:"inline-block", width:size, height:size, border:`2px solid ${T.border}`, borderTop:`2px solid ${color}`, borderRadius:"50%", animation:"spin .7s linear infinite", flexShrink:0 }} />;
 }
 
-export function KPICard({ icon, label, value, unit, color, sub, loading, trend, onClick }) {
+export function KPICard({ icon, label, value, unit, color, sub, loading, trend, onClick }: any) {
   return (
-    <div onClick={onClick} className="anim-pop" style={{
+    <div onClick={onClick} {...(onClick ? { role:"button", tabIndex:0, onKeyDown:(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onClick(e); } } } : {})} className="anim-pop" style={{
       background:T.card, border:`1px solid ${T.border}`,
       borderTop:`2px solid ${color}`, borderRadius:14,
       padding:"16px 16px 14px", flex:1, minWidth:130,
@@ -124,7 +124,7 @@ export function KPICard({ icon, label, value, unit, color, sub, loading, trend, 
   );
 }
 
-export function StatusChip({ status }) {
+export function StatusChip({ status }: any) {
   const m = {
     inside:   { label:"● Trong NM",   color:T.green },
     outside:  { label:"○ Đã ra ngoài",color:T.dim },
@@ -138,19 +138,19 @@ export function StatusChip({ status }) {
   return <Pill label={s.label} color={s.color} />;
 }
 
-export function SevPill({ sev }) {
+export function SevPill({ sev }: any) {
   const m = { minor:{c:T.amber,l:"Nhẹ"}, moderate:{c:T.orange,l:"Trung bình"}, major:{c:T.red,l:"Nghiêm trọng"}, critical:{c:"#ff0033",l:"Khẩn cấp"} };
   const s = m[sev]||m.minor;
   return <Pill label={s.l} color={s.c} />;
 }
 
-export function TypePill({ type }) {
+export function TypePill({ type }: any) {
   const m = { near_miss:{c:T.amber,l:"Near Miss"}, violation:{c:T.orange,l:"Vi phạm"}, injury:{c:T.red,l:"Chấn thương"}, spill:{c:T.violet,l:"Tràn HHC"} };
   const s = m[type]||m.near_miss;
   return <Pill label={s.l} color={s.c} />;
 }
 
-export function ProgressBar({ val, max, color=T.green, h=5 }) {
+export function ProgressBar({ val, max, color=T.green, h=5 }: any) {
   const pct = Math.min((val/max)*100, 100);
   return (
     <div style={{ width:"100%", height:h, background:T.border, borderRadius:h/2, overflow:"hidden" }}>
@@ -160,7 +160,7 @@ export function ProgressBar({ val, max, color=T.green, h=5 }) {
 }
 
 // Input / Form
-export function Field({ label, hint, error, children }) {
+export function Field({ label, hint, error, children }: any) {
   return (
     <div style={{ marginBottom:14 }}>
       {label && <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:6, textTransform:"uppercase", letterSpacing:".6px" }}>{label}</div>}
@@ -177,7 +177,7 @@ export const inputStyle = (focus) => ({
   outline:"none", fontFamily:"'Outfit',sans-serif", transition:"border-color .15s",
 });
 
-export function Input({ label, hint, multiline, ...props }) {
+export function Input({ label, hint, multiline, ...props }: any) {
   const [f, setF] = useState(false);
   const s = inputStyle(f);
   return (
@@ -189,7 +189,7 @@ export function Input({ label, hint, multiline, ...props }) {
   );
 }
 
-export function Select({ label, options, ...props }) {
+export function Select({ label, options, ...props }: any) {
   return (
     <Field label={label}>
       <select {...props} style={{ ...inputStyle(false), cursor:"pointer" }}>
@@ -199,7 +199,7 @@ export function Select({ label, options, ...props }) {
   );
 }
 
-export function Btn({ children, onClick, color=T.green, loading, small, outline, full, disabled, variant="solid" }) {
+export function Btn({ children, onClick, color=T.green, loading, small, outline, full, disabled, variant="solid" }: any) {
   const s = {
     background: outline||variant==="ghost" ? "transparent" : (loading||disabled ? T.ghost : color),
     color: outline||variant==="ghost" ? color : "#fff",
@@ -218,7 +218,7 @@ export function Btn({ children, onClick, color=T.green, loading, small, outline,
   return <button onClick={onClick} disabled={loading||disabled} style={s}>{loading ? <Spinner size={12} color={outline?color:"#fff"} /> : children}</button>;
 }
 
-export function Table({ heads, rows, emptyMsg="Không có dữ liệu" }) {
+export function Table({ heads, rows, emptyMsg="Không có dữ liệu" }: any) {
   return (
     <div style={{ overflowX:"auto" }}>
       <table style={{ width:"100%", borderCollapse:"collapse" }}>
@@ -239,18 +239,19 @@ export function Table({ heads, rows, emptyMsg="Không có dữ liệu" }) {
   );
 }
 
-export const TD = ({ children, style={} }) => (
+export const TD = ({ children, style={} }: any) => (
   <td style={{ padding:"11px 12px", borderBottom:`1px solid ${T.border}22`, verticalAlign:"middle", fontSize:12, ...style }}>{children}</td>
 );
 
-export function Modal({ show, title, onClose, children, width=520 }) {
+export function Modal({ show, title, onClose, children, width=520 }: any) {
+  useEffect(() => { if (!show) return; const k = (e) => { if (e.key === "Escape") onClose?.(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [show, onClose]);
   if (!show) return null;
   return (
     <div style={{ position:"fixed", inset:0, background:"#000000bb", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }} onClick={e=>e.target===e.currentTarget&&onClose?.()}>
-      <div className="anim-pop" style={{ background:T.card, borderRadius:20, border:`1px solid ${T.border2}`, width:"100%", maxWidth:width, maxHeight:"90vh", display:"flex", flexDirection:"column", boxShadow:"0 40px 80px #00000088" }}>
+      <div role="dialog" aria-modal="true" aria-label={typeof title==="string"?title:"Hộp thoại"} className="anim-pop" style={{ background:T.card, borderRadius:20, border:`1px solid ${T.border2}`, width:"100%", maxWidth:width, maxHeight:"90vh", display:"flex", flexDirection:"column", boxShadow:"0 40px 80px #00000088" }}>
         <div style={{ padding:"18px 22px 14px", borderBottom:`1px solid ${T.border}`, display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0 }}>
           <Syne s={15}>{title}</Syne>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:T.sub, fontSize:20, cursor:"pointer", lineHeight:1 }}>×</button>
+          <button aria-label="Đóng" onClick={onClose} style={{ background:"none", border:"none", color:T.sub, fontSize:20, cursor:"pointer", lineHeight:1, minWidth:44, minHeight:44 }}>×</button>
         </div>
         <div style={{ overflowY:"auto", padding:"18px 22px 22px", flex:1 }}>{children}</div>
       </div>
@@ -258,7 +259,7 @@ export function Modal({ show, title, onClose, children, width=520 }) {
   );
 }
 
-export function AlertBox({ msg, level="info", compact=false }) {
+export function AlertBox({ msg, level="info", compact=false }: any) {
   const colors = { info:T.blue, warn:T.amber, err:T.red, ok:T.green };
   const icons  = { info:"ℹ", warn:"⚠", err:"🚨", ok:"✓" };
   const c = colors[level]||T.blue;
@@ -270,7 +271,7 @@ export function AlertBox({ msg, level="info", compact=false }) {
   );
 }
 
-export function SectionHeader({ title, sub, action }) {
+export function SectionHeader({ title, sub, action }: any) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
       <div>
@@ -282,7 +283,7 @@ export function SectionHeader({ title, sub, action }) {
   );
 }
 
-export const ChartTip = ({ active, payload, label }) => {
+export const ChartTip = ({ active, payload, label }: any) => {
   if (!active||!payload?.length) return null;
   return (
     <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:10, padding:"9px 13px", fontSize:11 }}>

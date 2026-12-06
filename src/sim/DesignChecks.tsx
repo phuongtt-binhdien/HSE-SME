@@ -1,14 +1,14 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Kiểm tra thiết kế sơ bộ hệ xử lý khí thải theo Giáo trình Kiểm soát ô nhiễm không khí (Chương 1, 3, 4).
 import { useState } from "react";
 import { K, fmt } from "./DcsScreen.tsx";
 import { BOOK, STACKS, BAG_G04, BAG_LB55, stackExitVelocity, stackDiameterFor, filtrationVelocity, bagDiameter, bagsArea, pa2mmH2O, cycloneSizing, cycloneDp, nog, removalFromNog, towerHeight, actualPlates, towerDiameter, inRange } from "../lib/airTreatment.ts";
 
-const th = { textAlign: "left", color: K.dim, fontWeight: 500, padding: "3px 6px", whiteSpace: "nowrap" }, td = { padding: "3px 6px", borderTop: `1px solid ${K.line}` };
-const inp = { width: 84, background: "#0c1117", color: K.txt, border: `1px solid ${K.line}`, borderRadius: 4, padding: "3px 5px", font: "11px 'DM Mono',monospace" };
-const Tag = ({ ok, children }) => <span style={{ color: ok === true ? K.ok : ok === false ? K.warn : K.dim }}>{ok === true ? "✔ " : ok === false ? "⚠ " : ""}{children}</span>;
-const N = ({ v, set, w }) => <input type="number" value={v} onChange={e => set(Number(e.target.value) || 0)} style={{ ...inp, width: w || 84 }} />;
+const th: any = { textAlign: "left", color: K.dim, fontWeight: 500, padding: "3px 6px", whiteSpace: "nowrap" }, td: any = { padding: "3px 6px", borderTop: `1px solid ${K.line}` };
+const inp: any = { width: 84, background: "#0c1117", color: K.txt, border: `1px solid ${K.line}`, borderRadius: 4, padding: "3px 5px", font: "11px 'DM Mono',monospace" };
+const Tag = ({ ok, children }: any) => <span style={{ color: ok === true ? K.ok : ok === false ? K.warn : K.dim }}>{ok === true ? "✔ " : ok === false ? "⚠ " : ""}{children}</span>;
+const N = ({ v, set, w }: any) => <input type="number" value={v} onChange={e => set(Number(e.target.value) || 0)} style={{ ...inp, width: w || 84 }} />;
 
 export default function DesignChecks() {
   const [q, setQ] = useState(BAG_G04.design), [area, setArea] = useState(BAG_G04.area), [nb, setNb] = useState(BAG_G04.n), [len, setLen] = useState(BAG_G04.lengths[0]);

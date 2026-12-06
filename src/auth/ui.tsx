@@ -6,8 +6,8 @@ const CSS = `.au-btn{background:#16233a;color:${C.txt};border:1px solid ${C.line
 .au-card{background:${C.card};border:1px solid ${C.line};border-radius:14px;padding:16px;min-width:0}.au-h{font:700 15px 'Syne','Outfit',system-ui;color:${C.txt};margin-bottom:10px}
 .au-tb{width:100%;border-collapse:collapse;font-size:12px}.au-tb th{text-align:left;color:${C.dim};font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}.au-tb td{padding:7px 8px;border-top:1px solid ${C.line}}`;
 export function AuthStyle() { useEffect(() => { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); return () => s.remove(); }, []); return null; }
-export const Btn = ({ children, kind = "", ...p }) => <button className={`au-btn ${kind}`} {...p}>{children}</button>;
-export const Card = ({ title, children, style }) => <div className="au-card" style={style}>{title && <div className="au-h">{title}</div>}{children}</div>;
-export const Msg = ({ kind = "info", children }) => children ? <div style={{ padding: "8px 12px", borderRadius: 9, fontSize: 12, lineHeight: 1.5, background: kind === "err" ? "#3a1218" : kind === "ok" ? "#0e2f25" : "#10243d", border: `1px solid ${kind === "err" ? "#7a2226" : kind === "ok" ? "#0a8f6e" : "#1f4e8c"}`, color: kind === "err" ? "#ffb4b4" : kind === "ok" ? "#9ff3d3" : "#bcd6ff" }}>{children}</div> : null;
+export const Btn = ({ children, kind = "", ...p }: any) => <button className={`au-btn ${kind}`} {...p}>{children}</button>;
+export const Card = ({ title, children, style }: any) => <div className="au-card" style={style}>{title && <div className="au-h">{title}</div>}{children}</div>;
+export const Msg = ({ kind = "info", children }: any) => children ? <div style={{ padding: "8px 12px", borderRadius: 9, fontSize: 12, lineHeight: 1.5, background: kind === "err" ? "#3a1218" : kind === "ok" ? "#0e2f25" : "#10243d", border: `1px solid ${kind === "err" ? "#7a2226" : kind === "ok" ? "#0a8f6e" : "#1f4e8c"}`, color: kind === "err" ? "#ffb4b4" : kind === "ok" ? "#9ff3d3" : "#bcd6ff" }}>{children}</div> : null;
 export const fmtVnd = n => Number(n).toLocaleString("vi-VN") + "đ";
 export const fmtDate = s => s ? new Date(s).toLocaleString("vi-VN", { hour12: false }) : "—";

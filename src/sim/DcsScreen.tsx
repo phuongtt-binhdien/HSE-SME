@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Màn hình DCS vận hành HTXLNT: mimic từ mô hình "P&ID → JSON", faceplate PID, báo động ISA-18.2, nhật ký, xu hướng và bài thử thách xử lý sự cố.
 import { useEffect, useRef, useState } from "react";
 import { createWw, stepWw, settle, STAGES, STANDARDS, Q_DESIGN } from "./wwtp.ts";
@@ -11,7 +11,7 @@ export const DCS_CSS = `.dc-b{background:#1d2735;color:${K.txt};border:1px solid
 export const fmt = (v, d = 1) => (isFinite(v) ? Number(v).toFixed(d) : "—");
 export const clock = h => `${String(Math.floor(h / 24)).padStart(1, "0")}d ${String(Math.floor(h % 24)).padStart(2, "0")}:${String(Math.floor((h * 60) % 60)).padStart(2, "0")}`;
 
-export function Trend({ data, series, title, h = 90, unit = "" }) {
+export function Trend({ data, series, title, h = 90, unit = "" }: any) {
   const W = 300; const pts = data.slice(-300); if (pts.length < 2) return <div className="dc-card" style={{ height: h + 28, color: K.dim, fontSize: 11 }}>{title}: chưa có dữ liệu</div>;
   const all = series.flatMap(s => pts.map(p => p[s.key])).filter(isFinite); let lo = Math.min(...all), hi = Math.max(...all); if (series.fixed) { lo = series.fixed[0]; hi = series.fixed[1]; } if (hi - lo < 1e-6) { hi += 1; lo -= 1; } const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
   const t0 = pts[0].t, t1 = pts[pts.length - 1].t; const X = t => 4 + ((t - t0) / Math.max(1e-6, t1 - t0)) * (W - 8), Y = v => h - 4 - ((v - lo) / (hi - lo)) * (h - 8);
@@ -44,8 +44,8 @@ export default function DcsScreen() {
   const selIns = INSTRUMENTS.find(i => i.tag === sel), selLoop = LOOPS.find(l => l.tag === sel || l.pvTag === sel);
   const color = tag => worst(tag) === 1 ? K.crit : worst(tag) === 2 ? K.warn : K.ok;
 
-  const Pump = ({ id, x, y }) => { const on = ctl.wp[id]; return <g transform={`translate(${x},${y})`} style={{ cursor: "pointer" }} onClick={() => { setSel(id); }}><circle r="10" fill="#101821" stroke={on ? K.ok : K.crit} strokeWidth="2" /><path d="M-5,-5 L6,0 L-5,5 Z" fill={on ? K.ok : K.crit} /><text y="22" fontSize="8" fill={K.dim} textAnchor="middle">{id}</text></g>; };
-  const Bubble = ({ ins, x, y }) => { const w = worst(ins.tag), v = pv(s, ins.tag); return <g transform={`translate(${x},${y})`} style={{ cursor: "pointer" }} onClick={() => setSel(ins.tag)} className={unackTag(ins.tag) ? "dc-blink" : ""}>
+  const Pump = ({ id, x, y }: any) => { const on = ctl.wp[id]; return <g transform={`translate(${x},${y})`} style={{ cursor: "pointer" }} onClick={() => { setSel(id); }}><circle r="10" fill="#101821" stroke={on ? K.ok : K.crit} strokeWidth="2" /><path d="M-5,-5 L6,0 L-5,5 Z" fill={on ? K.ok : K.crit} /><text y="22" fontSize="8" fill={K.dim} textAnchor="middle">{id}</text></g>; };
+  const Bubble = ({ ins, x, y }: any) => { const w = worst(ins.tag), v = pv(s, ins.tag); return <g transform={`translate(${x},${y})`} style={{ cursor: "pointer" }} onClick={() => setSel(ins.tag)} className={unackTag(ins.tag) ? "dc-blink" : ""}>
     <circle r="12" fill={w === 1 ? "#4a1518" : w === 2 ? "#4a3a10" : "#101821"} stroke={sel === ins.tag ? "#fff" : w === 1 ? K.crit : w === 2 ? K.warn : K.pipe} strokeWidth={sel === ins.tag ? 2.5 : 1.5} /><text y="-1" fontSize="6.5" fill={K.txt} textAnchor="middle" fontWeight="700">{ins.tag.split("-")[0]}</text><text y="6.5" fontSize="6" fill={K.dim} textAnchor="middle">{ins.tag.split("-")[1]}</text>
     <text x="16" y="4" fontSize="10" fill={w === 1 ? "#ff9a9d" : w === 2 ? "#f5c451" : K.txt} fontWeight="700">{fmt(v, ins.dec)}</text></g>; };
 

@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Nhập liệu nhiều cơ sở: nhập tay theo tháng, CSV, thiết bị IoT; kiểm kê KNK tự tính từ số liệu đã nhập.
 import { useEffect, useMemo, useState } from "react";
 import { METRICS, METRIC, aggregate, buildYearInput, qc, parseCsv, simulate, ingest, deviceStatus, demoHash, newToken, DEFAULT_PARAMS } from "../lib/collect.ts";
@@ -8,19 +8,19 @@ import { computeYear, OPTS_2023, OPTS_2024 } from "../lib/ghg.ts";
 import { RESULT_2023, RESULT_2024 } from "../data/ghg.ts";
 import { BACKEND } from "../auth/config.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860", cyan: "#06d6d0", violet: "#8b5cf6" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
-const th = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 6px", whiteSpace: "nowrap", fontSize: 11 };
-const td = { padding: "3px 6px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right", fontSize: 12 };
-const tdl = { ...td, textAlign: "left" };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860", cyan: "#06d6d0", violet: "#8b5cf6" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const th: any = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 6px", whiteSpace: "nowrap", fontSize: 11 };
+const td: any = { padding: "3px 6px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right", fontSize: 12 };
+const tdl: any = { ...td, textAlign: "left" };
 const f = (v, d = 0) => (typeof v === "number" && isFinite(v) ? v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
 const chip = on => ({ cursor: "pointer", padding: "5px 12px", borderRadius: 999, fontSize: 12, border: `1px solid ${on ? C.green : C.line}`, color: on ? C.green : C.sub, background: on ? C.green + "18" : "transparent" });
-const inp = { background: "#0a0f1a", border: `1px solid ${C.line}`, color: C.txt, borderRadius: 8, padding: "5px 8px", fontSize: 12, width: "100%", boxSizing: "border-box" };
+const inp: any = { background: "#0a0f1a", border: `1px solid ${C.line}`, color: C.txt, borderRadius: 8, padding: "5px 8px", fontSize: 12, width: "100%", boxSizing: "border-box" };
 const btn = (c = C.green) => ({ cursor: "pointer", background: c + "22", color: c, border: `1px solid ${c}66`, borderRadius: 8, padding: "6px 12px", fontSize: 12, fontWeight: 600 });
 const SRC = { iot: ["IoT", C.green], manual: ["Nhập tay", C.cyan], csv: ["CSV", C.violet], import: ["Báo cáo", C.dim] };
 const uid = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2) + Date.now());
-const Note = ({ c = C.amber, children }) => <div style={{ borderLeft: `3px solid ${c}`, padding: "6px 10px", color: C.sub, fontSize: 12, background: c + "10", borderRadius: 6 }}>{children}</div>;
+const Note = ({ c = C.amber, children }: any) => <div style={{ borderLeft: `3px solid ${c}`, padding: "6px 10px", color: C.sub, fontSize: 12, background: c + "10", borderRadius: 6 }}>{children}</div>;
 const TABS = [["ov", "Độ phủ số liệu"], ["man", "Nhập tay"], ["csv", "Nhập CSV"], ["iot", "Thiết bị IoT"], ["knk", "Kiểm kê KNK tự tính"]];
 const MON = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"];
 
@@ -83,7 +83,7 @@ export function CollectModule() {
   </div>;
 }
 
-function CsvTab({ fac, commit }) {
+function CsvTab({ fac, commit }: any) {
   const [text, setText] = useState("# chỉ tiêu; kỳ (YYYY-MM hoặc YYYY); giá trị; đơn vị (tùy chọn)\nkwh;2026-01;820,5;MWh\ncoal;2026-01;310;tấn\ndoVeh;2026-01;9.400;lít\nproduction;2026-01;38.200;tấn\n");
   const { rows, errors } = useMemo(() => parseCsv(text), [text]);
   const doImport = () => { commit(s => { const keep = s.readings.filter(r => !(r.facilityId === fac.id && r.source === "csv" && rows.some(x => x.metric === r.metric && x.period === r.period))); return { ...s, readings: [...keep, ...rows.map(x => ({ id: uid(), facilityId: fac.id, metric: x.metric, period: x.period, value: x.value, source: "csv" }))] }; }); alert(`Đã nhập ${rows.length} dòng.`); };
@@ -95,7 +95,7 @@ function CsvTab({ fac, commit }) {
     {rows.length > 0 && <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}><thead><tr><th style={{ ...th, textAlign: "left" }}>Chỉ tiêu</th><th style={th}>Kỳ</th><th style={th}>Giá trị</th><th style={th}>Đơn vị</th></tr></thead><tbody>{rows.slice(0, 30).map(r => <tr key={r.line}><td style={tdl}>{METRIC[r.metric].label}</td><td style={td}>{r.period}</td><td style={td}>{f(r.value, 2)}</td><td style={td}>{r.unit}</td></tr>)}</tbody></table>}</div></div>;
 }
 
-function IotTab({ fac, devs, rs, commit }) {
+function IotTab({ fac, devs, rs, commit }: any) {
   const [nd, setNd] = useState({ metric: "kwh", name: "", mode: "counter", intervalMin: 60, protocol: "http" });
   const [shown, setShown] = useState(null);   // { id, token } hiện một lần
   const [sel, setSel] = useState("");
@@ -140,7 +140,7 @@ function IotTab({ fac, devs, rs, commit }) {
   </div>;
 }
 
-function KnkTab({ fac, rs, ivl, year, commit }) {
+function KnkTab({ fac, rs, ivl, year, commit }: any) {
   const p = { ...DEFAULT_PARAMS, ...(fac.params[String(year)] || {}) };
   const setP = (k, v) => commit(s => ({ ...s, facilities: s.facilities.map(x => x.id === fac.id ? { ...x, params: { ...x.params, [String(year)]: { ...p, [k]: v } } } : x) }));
   const { input, missing, partial } = buildYearInput(rs, p, year, ivl);

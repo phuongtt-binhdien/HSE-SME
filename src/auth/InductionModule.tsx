@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext.tsx";
 import { errText } from "./api.ts";
@@ -16,7 +16,7 @@ export const SECTIONS = [
   { id: "moi_truong", icon: "🌿", title: "6. Môi trường, sự cố và báo cáo", items: ["Phân loại rác tại nguồn (sinh hoạt, công nghiệp, nguy hại); bỏ đúng thùng, không vứt chất thải nguy hại (giẻ dính dầu, bóng đèn, pin) vào rác thường.", "Không xả nước, dầu, hóa chất ra mương, cống và sông Vàm Cỏ Đông; không đốt rác trong khuôn viên.", "Tiết kiệm điện, nước; tắt thiết bị khi không dùng.", "Mọi sự cố, suýt xảy ra tai nạn, tai nạn lao động phải báo ngay cho người phụ trách — không giấu, không tự khắc phục khi chưa an toàn.", "Khi thấy tình huống nguy hiểm: dừng việc, báo ngay; nút dừng khẩn cấp chỉ dùng khi được huấn luyện và an toàn để thực hiện."] },
 ];
 
-export function InductionModule({ setActive }) {
+export function InductionModule({ setActive }: any) {
   const a = useAuth(); const valid = a.me.induction;
   const [run, setRun] = useState(null); const [now, setNow] = useState(0); const [open, setOpen] = useState(0); const seen = useRef(new Set([0]));
   const [qs, setQs] = useState([]); const [ans, setAns] = useState({}); const [res, setRes] = useState(null); const [err, setErr] = useState(""); const off = useRef(0);

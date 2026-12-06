@@ -1,13 +1,13 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Văn bản: pháp luật còn hiệu lực + quy định nội bộ nhà máy, tìm kiếm, lọc, hạn soát xét, đánh dấu đã đối chiếu.
 import { useEffect, useMemo, useState } from "react";
 import { LEGAL_DOCS, INTERNAL_DOCS } from "../data/documents.ts";
 import { reviewState, daysUntil, matches } from "../lib/docs.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const th = { textAlign: "left", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td = { padding: "6px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, verticalAlign: "top" };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const th: any = { textAlign: "left", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td: any = { padding: "6px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, verticalAlign: "top" };
 const chip = (on, col = C.green) => ({ cursor: "pointer", padding: "4px 10px", borderRadius: 999, fontSize: 11, border: `1px solid ${on ? col : C.line}`, color: on ? col : C.sub, background: on ? col + "18" : "transparent" });
 const KEY = "hse-docs-v1";
 const stColor = s => (s === "Hiệu lực" ? C.green : s === "Hết hiệu lực" ? C.red : C.amber);

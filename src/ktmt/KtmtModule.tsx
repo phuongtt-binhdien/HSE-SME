@@ -1,21 +1,21 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Kiểm toán môi trường: quy trình (giáo trình), dự báo 2025 vs thực tế, đối chiếu nguồn số liệu, cân bằng vật chất, giải pháp, đề cương 688/KH-ĐGS.
 import { useState, useEffect } from "react";
 import { SUBMITTED, AUDIT2024, REPORT_2023, REPORT_2025, INCONSISTENCIES2, VDL, PL1_2023, INCONSISTENCIES, KTMT_SOURCES, STAGES, WASTE_AUDIT_STEPS, PLAN, BALANCE, DATA_CHECKLIST, OUTLINE_688, LEGAL_NOTES, WASTE_SOURCES, KNK } from "../data/ktmt.ts";
 import { crossCheck, forecastVsActual, balanceCheck, impliedFactors, solutionsSummary, progress, audit2024Check, pl1Check, report2023Check, report2025Check, coverage } from "../lib/ktmt.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
-const th = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" };
-const td = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right" };
-const tdl = { ...td, textAlign: "left" };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const th: any = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" };
+const td: any = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right" };
+const tdl: any = { ...td, textAlign: "left" };
 const f = (v, d = 0) => (typeof v === "number" && isFinite(v) ? v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
 const sgn = (v, d = 1) => (v == null ? "—" : (v > 0 ? "+" : "") + f(v, d) + " %");
 const chip = on => ({ cursor: "pointer", padding: "5px 12px", borderRadius: 999, fontSize: 12, border: `1px solid ${on ? C.green : C.line}`, color: on ? C.green : C.sub, background: on ? C.green + "18" : "transparent" });
-const Wrap = ({ children, min = 640 }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", minWidth: min }}>{children}</table></div>;
-const Note = ({ c = C.amber, children }) => <div style={{ borderLeft: `3px solid ${c}`, padding: "6px 10px", color: C.sub, fontSize: 12, background: c + "10", borderRadius: 6 }}>{children}</div>;
+const Wrap = ({ children, min = 640 }: any) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", minWidth: min }}>{children}</table></div>;
+const Note = ({ c = C.amber, children }: any) => <div style={{ borderLeft: `3px solid ${c}`, padding: "6px 10px", color: C.sub, fontSize: 12, background: c + "10", borderRadius: 6 }}>{children}</div>;
 const STATUS = { in: ["Trong khoảng", C.green], below: ["Thấp hơn dự báo", C.amber], above: ["Cao hơn dự báo", C.red], na: ["Chưa có số liệu", C.dim] };
 const OUT = { ok: ["Đã có", C.green], part: ["Một phần", C.amber], gap: ["Chưa có", C.red] };
 const TABS = [["tq", "Quy trình"], ["bc", "Báo cáo đã lập"], ["mt", "Mâu thuẫn hồ sơ"], ["p1", "Phụ lục 1 (2023)"], ["r2", "KTMT 2023 · 2025"], ["vd", "Giáo trình Võ Đình Long"], ["dub", "Dự báo – thực tế"], ["cb", "Cân bằng vật chất"], ["gp", "Giải pháp"], ["dc", "Đề cương 688/KH-ĐGS"], ["hs", "Hồ sơ dữ liệu"], ["ln", "Lưu ý nguồn"]];

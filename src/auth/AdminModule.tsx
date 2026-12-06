@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthContext.tsx";
 import { errText } from "./api.ts";

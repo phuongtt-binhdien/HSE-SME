@@ -1,15 +1,15 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Thống kê sản xuất 04–08/2026: ca chạy, giờ chạy, sản lượng, nhiên liệu (than, sinh khối chạy thử), điện, nguyên liệu; đối chiếu với kê khai phí khí thải.
 import { useState } from "react";
 import { PROD, MACHINES, PROD_NOTES } from "../data/production2026.ts";
 import { STACKS } from "../lib/airTreatment.ts";
 import { KEYS, monthsOf, sumMachine, intensity, biomassMassShare, volumeRatio, dailyHours, rawTotals } from "../lib/production.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860", blue: "#4c9be8" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
-const th = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right", whiteSpace: "nowrap" };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860", blue: "#4c9be8" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const th: any = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td: any = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right", whiteSpace: "nowrap" };
 const num = (v, d = 0) => (Number.isFinite(v) ? Number(v).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
 const chip = on => ({ cursor: "pointer", padding: "4px 10px", borderRadius: 999, fontSize: 11, border: `1px solid ${on ? C.green : C.line}`, color: on ? C.green : C.sub, background: on ? C.green + "18" : "transparent" });
 const MNAME = { "04": "Tháng 4", "05": "Tháng 5", "06": "Tháng 6", "07": "Tháng 7", "08": "Tháng 8" };

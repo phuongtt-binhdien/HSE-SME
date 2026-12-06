@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import { useEffect, useState } from "react";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { GHG_REPORT, RESULT_2023, MONTHLY_2023, MONTHS, ACTIVITY_2023, GHG_REVIEW, GHG_REPORT_2024, RESULT_2024, ACTIVITY_2024, GHG_REVIEW_2024, ACTIVITY_2025_KTMT, KTMT_2025_DRAFT_NOTES } from "../data/ghg.ts";
@@ -8,9 +8,9 @@ import { demoMode } from "../lib/storageNs.ts";
 import { SIGNING, PRINTED_NOTES } from "../data/ghgPrinted.ts";
 import { computeYear, EMPTY_YEAR, FUELS, GWP, EF_GRID_2023, OPTS_2023, OPTS_2024 } from "../lib/ghg.ts";
 
-const C = { bg: "#05080f", card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", blue: "#3b9eff", violet: "#8b5cf6", red: "#ff3860", cyan: "#06d6d0" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const C: any = { bg: "#05080f", card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", blue: "#3b9eff", violet: "#8b5cf6", red: "#ff3860", cyan: "#06d6d0" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
 const f = (v, d = 1) => Number(v).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const COLORS = [C.amber, C.green, C.cyan, C.violet, C.red, C.blue, "#c084fc"];
 const KEY = "hse-ghg-inputs-v2";
@@ -35,7 +35,7 @@ export function GhgModule() {
   const csv = () => { const rows = [...(demoMode() ? [["# DỮ LIỆU DEMO — không dùng nộp cơ quan"]] : []), ["Hạng mục", "Phạm vi", "2023 (tCO2e)", "2024 (tCO2e)", `${year} (tCO2e)`], ...ry.rows.map(x => [x.label, x.scope, (r23.rows.find(z => z.key === x.key)?.co2e || 0).toFixed(3), (r24.rows.find(z => z.key === x.key)?.co2e || 0).toFixed(3), x.co2e.toFixed(3)]), ["Tổng", "", r23.total.toFixed(3), r24.total.toFixed(3), ry.total.toFixed(3)]];
     const blob = new Blob(["﻿" + rows.map(r => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `kiem-ke-knk-${year}${demoMode() ? "-DEMO" : ""}.csv`; a.click(); };
   const KPI = (l, v, u, s, col) => <div style={{ ...card, flex: "1 1 190px" }}><div style={{ color: C.dim, fontSize: 10, textTransform: "uppercase", letterSpacing: ".5px" }}>{l}</div><div style={{ font: "800 26px 'Syne'", color: col, marginTop: 4 }}>{v} <span style={{ fontSize: 12, color: C.sub }}>{u}</span></div><div style={{ color: C.dim, fontSize: 11, marginTop: 2 }}>{s}</div></div>;
-  const th = { textAlign: "left", color: C.dim, fontSize: 10, textTransform: "uppercase", padding: "6px 8px" }, td = { padding: "7px 8px", borderTop: `1px solid ${C.line}`, fontSize: 12 };
+  const th = { textAlign: "left", color: C.dim, fontSize: 10, textTransform: "uppercase", padding: "6px 8px" }, td: any = { padding: "7px 8px", borderTop: `1px solid ${C.line}`, fontSize: 12 };
   return <div style={{ display: "grid", gap: 14, color: C.txt }}>
     <div style={{ ...card, fontSize: 12, color: C.sub, lineHeight: 1.7 }}><b style={{ color: C.txt }}>2 báo cáo kiểm kê KNK của Nhà máy</b> do {GHG_REPORT.consultant}: <b style={{ color: C.amber }}>kiểm kê năm {GHG_REPORT.inventoryYear}</b> (ký {GHG_REPORT.signed}, bìa ghi 2024) và <b style={{ color: C.green }}>kiểm kê năm {GHG_REPORT_2024.inventoryYear}</b> (ký {GHG_REPORT_2024.signed}). Chưa có kiểm kê năm 2025: dùng bảng nhập bên dưới.<br />Căn cứ: {GHG_REPORT_2024.basis.join("; ")}; {GHG_REPORT.basis.join("; ")}.</div>
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>

@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Mô phỏng dòng chảy xử lý nước thải: đầu vào → HTXLNT 120 m³/ngày.đêm → sông Vàm Cỏ Đông.
 import { useEffect, useRef, useState } from "react";
 import { createWw, stepWw, settle, setInfluent, injectTracer, STAGES, PARAMS, INFLUENT, STANDARDS, exceedances, mixRiver, Q_DESIGN } from "./wwtp.ts";

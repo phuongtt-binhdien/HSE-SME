@@ -5,12 +5,21 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "cap:sync": "next build && cap sync",
+    "cap:android": "next build && cap sync android && cap open android",
+    "cap:ios": "next build && cap sync ios && cap open ios",
+    "e2e": "node tests/e2e/run.mjs",
     "start": "next start",
     "build:standalone": "node scripts/build-standalone.mjs",
     "test": "node --experimental-strip-types --no-warnings --test tests/gaussPlume.test.ts tests/lowSources.test.ts tests/plantSim.test.ts tests/wwtp.test.ts tests/hseCredits.test.ts tests/vietqr.test.ts tests/ghg.test.ts tests/dcs.test.ts tests/gas.test.ts tests/fees.test.ts tests/epr.test.ts tests/ambient.test.ts tests/docs.test.ts tests/airTreatment.test.ts tests/production.test.ts tests/site.test.ts tests/bvmt.test.ts tests/ktmt.test.ts tests/ghgVerify.test.ts tests/collect.test.ts tests/storage.test.ts",
     "model:plant": "node --experimental-strip-types --no-warnings scripts/plant-dispersion.ts"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@fontsource/dm-mono": "^5.3.0",
     "@fontsource/outfit": "^5.3.0",
     "@fontsource/syne": "^5.3.0",
@@ -23,11 +32,15 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^9.1.0",
     "@electric-sql/pglite": "^0.2.17",
     "@types/node": "^20.14.11",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "esbuild": "^0.25.12",
+    "playwright": "^1.63.0",
     "typescript": "^5.5.4"
   }
 }

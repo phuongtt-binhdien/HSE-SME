@@ -5,7 +5,7 @@ const nextConfig = {
   images: { unoptimized: true },
   reactStrictMode: false,
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   eslint: {
     ignoreDuringBuilds: true,

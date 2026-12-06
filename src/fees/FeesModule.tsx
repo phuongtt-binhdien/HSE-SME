@@ -1,16 +1,16 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Phí bảo vệ môi trường đối với khí thải và nước thải công nghiệp — thông báo của Sở NN&MT Tây Ninh (Quý I+II/2026), trạng thái nộp, bảng tính ước tính các quý sau.
 import { useEffect, useState } from "react";
 import { AIR_FEE_NOTICE, WATER_FEE_NOTICE, AIR_STREAMS, AIR_QUARTERS, WATER_QUARTERS, FEE_STATUS } from "../data/fees.ts";
 import { AIR_RATE, AIR_FIXED_YEAR, AIR_APPRAISAL_FACTOR, WATER_RATE, airVariable, airQuarter, waterQuarter, airVolume } from "../lib/fees.ts";
 import { UNITS } from "../sim/gas.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
 const vnd = v => `${Math.round(v).toLocaleString("vi-VN")} đ`;
-const th = { textAlign: "left", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, whiteSpace: "nowrap" };
+const th: any = { textAlign: "left", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td: any = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, whiteSpace: "nowrap" };
 const input = { width: 72, background: "#080c14", color: C.txt, border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 6px", font: "12px 'DM Mono',monospace" };
 const KEY = "hse-fees-v1";
 

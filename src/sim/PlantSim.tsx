@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Mô phỏng vận hành 3D Nhà máy Phân bón Bình Điền – Long An: giao diện (thanh công cụ, sơ đồ công nghệ, báo động, bài tập, khí tượng).
 import { useEffect, useRef, useState } from "react";
 import { createSim, step, start, stop, emergencyStop, action, ack, injectFault, presetRunning, runSequence, nextHint, EQUIP, EQ, ZONES, LIMITS,
@@ -31,7 +31,7 @@ const FLOW = [["BT01", "MN01"], ["MN01", "BT02"], ["BT02", "SG01"], ["SG01", "TR
   ["SY01", "LN01"], ["LN01", "SG02"], ["SG02", "BT04"], ["BT04", "DB01"], ["BM01", "TK01"], ["TK01", "DL01"]];
 const PASSIVE_IDS = ["CC01", "XC01"];
 
-function Panel({ title, x = 0, y = 0, w, narrow, children, onClose, right }) {
+function Panel({ title, x = 0, y = 0, w, narrow, children, onClose, right }: any) {
   const [pos, setPos] = useState({ x, y }); const drag = useRef(null);
   const st = narrow ? { position: "static", width: "100%", marginTop: 8 } : { position: "absolute", left: pos.x, top: pos.y, width: w, zIndex: 5 };
   return <div style={{ ...st, background: K.panel, border: `1px solid ${K.line}`, borderRadius: 8, color: K.txt, boxShadow: "0 6px 20px rgba(0,0,0,.4)", backdropFilter: "blur(3px)" }}>

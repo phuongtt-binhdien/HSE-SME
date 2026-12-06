@@ -1,17 +1,17 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Báo cáo công tác BVMT năm 2024 và 2025 (gửi Tập đoàn Hóa chất VN): số liệu, kết quả quan trắc, đối chiếu giữa hai báo cáo và các điểm cần rà soát.
 import { useState } from "react";
 import { REPORTS, PRODUCTS, PRODUCT_TOTAL, MATERIALS, MATERIAL_TOTAL, UTILITIES, GAS, WASTEWATER, SAMPLING, CTRSH, CTRCNTT, CTNH, CTNH_TOTAL, CTNH_RECEIVER, AIR_VOLUME_M3 } from "../data/bvmtReports.ts";
 import { compliance, identicalAcrossYears, flowOutliers, uniformIncrements, totalsCheck, nearestMismatch, impliedHours, wastewaterMax, upper, num, pct } from "../lib/bvmt.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
-const th = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right", whiteSpace: "nowrap" };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const th: any = { textAlign: "right", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td: any = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub, textAlign: "right", whiteSpace: "nowrap" };
 const f = (v, d = 0) => (typeof v === "number" ? v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }) : v ?? "—");
 const chip = on => ({ cursor: "pointer", padding: "4px 10px", borderRadius: 999, fontSize: 11, border: `1px solid ${on ? C.green : C.line}`, color: on ? C.green : C.sub, background: on ? C.green + "18" : "transparent" });
-const Tbl = ({ head, rows, min = 560, first = "Chỉ tiêu" }) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", minWidth: min }}><thead><tr><th style={{ ...th, textAlign: "left" }}>{first}</th>{head.map(x => <th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{rows}</tbody></table></div>;
+const Tbl = ({ head, rows, min = 560, first = "Chỉ tiêu" }: any) => <div style={{ overflowX: "auto" }}><table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", minWidth: min }}><thead><tr><th style={{ ...th, textAlign: "left" }}>{first}</th>{head.map(x => <th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{rows}</tbody></table></div>;
 
 export function BvmtModule() {
   const [yr, setYr] = useState("2025");

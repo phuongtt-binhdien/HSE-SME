@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Màn hình DCS vận hành dây chuyền tạo hạt số 2 – Nguồn 04: mimic thiết bị, vòng PID TIC-301 (nhiệt độ ra thùng sấy → lò đốt) và PDIC-501 (ΔP túi lọc → rũ bụi),
 // báo động, khóa liên động, xu hướng và bài tập đào tạo (khởi động/dừng, ΔP cao, NH₃ vượt, HTXLNT).
 import { useEffect, useRef, useState } from "react";

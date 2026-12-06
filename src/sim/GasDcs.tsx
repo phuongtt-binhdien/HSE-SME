@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Màn hình DCS hệ thống xử lý khí thải (7 dòng thải theo Phụ lục 2, GPMT 2986): mimic từng dòng, faceplate, báo động, xu hướng, bài thử thách xử lý sự cố.
 import { useEffect, useRef, useState } from "react";
 import { createGas, stepGas, ph, UNITS, FAULTS, CHALLENGES, startChallenge, tickChallenge, setFeed, fan, pulse, replaceBags, restoreAir, clearJam, primeNaoh, pumpStart, inject, ack, DP_H, DP_HH, PH_SP } from "./gas.ts";

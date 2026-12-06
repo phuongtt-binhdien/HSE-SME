@@ -91,7 +91,7 @@ for (const sc of scen) {
   const sources = Object.values(stackSrc[sc.key]);
   for (const m of mets) for (const dir of dirs) {
     const { wx, wz } = windVector(dir); const px = -wz, pz = wx;
-    const models = sources.map(s => ({ s, mod: buildModel({ mixingHeight: "screen3", ...mk(s), Q: 1, u10: m.u, stability: m.st as any }) }));
+    const models = sources.map(s => ({ s, mod: buildModel({ ...(mk(s) as any), mixingHeight: "screen3" as const, Q: 1, u10: m.u, stability: m.st as any }) }));
     const fields = models.map(() => new Float32Array(N * N));
     for (let j = 0; j < N; j++) { const z = ((j + 0.5) / N - 0.5) * 2 * HALF; for (let i = 0; i < N; i++) { const x = ((i + 0.5) / N - 0.5) * 2 * HALF;
       models.forEach((mm, k) => { const [sx, sz] = pos[mm.s.id]; const rx = x - sx, rz = z - sz, xd = rx * wx + rz * wz; if (xd >= 10) { fields[k][j * N + i] = mm.mod.conc(xd, rx * px + rz * pz, 1.5); evals++; } }); } }

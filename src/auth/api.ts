@@ -2,6 +2,7 @@
 //  - supabaseApi: Supabase Auth + các hàm hse_* (supabase/migrations) — bản chính thức;
 //  - localApi: bản thử lưu trong localStorage (?backend=local) để demo và kiểm thử giao diện — KHÔNG an toàn, không dùng thu tiền thật.
 import { BACKEND, useLocalBackend, fastInduction, isDemo } from "./config.ts";
+import { isNative, authRedirect, parseAuthLink } from "../lib/native.ts";
 
 export interface Me { user_id: string; email: string; profile: { full_name: string; phone: string; company: string } | null; balance: number; is_admin: boolean; passes: { service_key: string; expires_at: string }[]; induction: { passed_at: string; expires_at: string; score: number; total: number } | null }
 export interface Pkg { vnd: number; credits: number }
@@ -22,6 +23,8 @@ export interface Api {
   resetPassword(email: string): Promise<void>;
   /** Gọi khi người dùng mở liên kết đặt lại mật khẩu trong email (sự kiện PASSWORD_RECOVERY). */
   onRecovery(cb: () => void): () => void;
+  /** Ứng dụng gốc: nhận liên kết sâu từ email (xác nhận đăng ký, đặt lại mật khẩu). */
+  handleDeepLink?(url: string): Promise<boolean>;
   updatePassword(password: string): Promise<void>;
   ensureProfile(meta: { full_name?: string; phone?: string; company?: string }): Promise<Me>;
   me(): Promise<Me>;
@@ -63,7 +66,7 @@ export const errText = (e: any): string => {
 };
 
 // Địa chỉ quay lại sau khi bấm liên kết trong email. Chỉ dùng khi trang được mở qua http(s); mở từ tệp (file://) hoặc trình xem trước thì để Supabase dùng "Site URL".
-const appUrl = () => { try { return location.protocol.startsWith("http") ? location.origin + location.pathname : undefined; } catch { return undefined; } };
+const appUrl = () => { try { if (isNative()) return authRedirect(); return location.protocol.startsWith("http") ? location.origin + location.pathname : undefined; } catch { return undefined; } };
 
 // ───────────────────────── Supabase ─────────────────────────
 async function makeSupabase(): Promise<Api> {
@@ -84,6 +87,12 @@ async function makeSupabase(): Promise<Api> {
     async signOut() { await sb.auth.signOut(); },
     async resetPassword(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appUrl() }); if (error) throw error; },
     onRecovery(cb) { const { data } = sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") cb(); }); return () => data.subscription.unsubscribe(); },
+    async handleDeepLink(url) {
+      const t = parseAuthLink(url); if (!t) return false;
+      if (t.access_token && t.refresh_token) { const { error } = await sb.auth.setSession({ access_token: t.access_token, refresh_token: t.refresh_token }); if (error) throw error; return true; }
+      if (t.code) { const { error } = await sb.auth.exchangeCodeForSession(t.code); if (error) throw error; return true; }
+      return false;
+    },
     async updatePassword(password) { const { error } = await sb.auth.updateUser({ password }); if (error) throw error; },
     ensureProfile: meta => rpc("hse_ensure_profile", { p_name: meta.full_name || "", p_phone: meta.phone || "", p_company: meta.company || "" }),
     me: () => rpc("hse_me"),

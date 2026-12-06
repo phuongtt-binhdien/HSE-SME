@@ -1,34 +1,37 @@
-"use client";
 // @ts-nocheck
+"use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from "react";
 import { ErrorBoundary, T, G, CSS, Mono, Syne, Pill, Dot, Divider, Spinner, KPICard, StatusChip, SevPill, TypePill, ProgressBar, Field, inputStyle, Input, Select, Btn, Table, TD, Modal, AlertBox, SectionHeader, ChartTip } from "./ui.tsx";
 import { AreaChart, Area, BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts";
 import { buildModel, maxOnCenterline, sigmas, windExponent, emissionRateFromStack, celsiusToK, STABILITY_LABELS, X_MIN, U_MIN,
   screenWorstCase, screenAtDistance, SCREEN_WINDS, actualFlow, normalFlow, exitVelocity, gepHeight,
   AP42_FACTORS, emissionRateFromFactor, pasquillClass, heatEmissionMW } from "../lib/gaussPlume";
-import PlantSim from "../sim/PlantSim.tsx";
-import WwtpSim from "../sim/WwtpSim.tsx";
-import DcsScreen from "../sim/DcsScreen.tsx";
-import PlantDcs from "../sim/PlantDcs.tsx";
-import GasDcs from "../sim/GasDcs.tsx";
 import { AuthProvider, AuthGate, useAuth } from "../auth/AuthContext.tsx";
 import { PaidGate } from "../auth/PaidGate.tsx";
-import { WalletModule } from "../auth/WalletModule.tsx";
-import { InductionModule } from "../auth/InductionModule.tsx";
-import { AdminModule } from "../auth/AdminModule.tsx";
-import { GhgModule } from "../ghg/GhgModule.tsx";
-import { FeesModule } from "../fees/FeesModule.tsx";
-import { EprModule } from "../epr/EprModule.tsx";
-import { DocsModule } from "../docs/DocsModule.tsx";
-import { BvmtModule } from "../bvmt/BvmtModule.tsx";
-import { KtmtModule } from "../ktmt/KtmtModule.tsx";
-import { CollectModule } from "../collect/CollectModule.tsx";
-import { ProductionModule } from "../prod/ProductionModule.tsx";
 import { DashboardModule, WastewaterModule, EnergyModule, WasteModule, GRIModule, ChemModule, BackupModule } from "./OpsModules.tsx";
 import { usePersisted } from "../lib/usePersisted.ts";
 import { installStorageNamespace, demoMode, isEmptyStart } from "../lib/storageNs.ts";
+import { initNative, hidePurchases } from "../lib/native.ts";
 installStorageNamespace();
+
+// Mô-đun nặng tải khi mở tab (giảm dung lượng tải đầu)
+const PlantSim = lazy(() => import("../sim/PlantSim.tsx"));
+const WwtpSim = lazy(() => import("../sim/WwtpSim.tsx"));
+const DcsScreen = lazy(() => import("../sim/DcsScreen.tsx"));
+const PlantDcs = lazy(() => import("../sim/PlantDcs.tsx"));
+const GasDcs = lazy(() => import("../sim/GasDcs.tsx"));
+const WalletModule = lazy(() => import("../auth/WalletModule.tsx").then(m => ({ default: m.WalletModule })));
+const InductionModule = lazy(() => import("../auth/InductionModule.tsx").then(m => ({ default: m.InductionModule })));
+const AdminModule = lazy(() => import("../auth/AdminModule.tsx").then(m => ({ default: m.AdminModule })));
+const GhgModule = lazy(() => import("../ghg/GhgModule.tsx").then(m => ({ default: m.GhgModule })));
+const FeesModule = lazy(() => import("../fees/FeesModule.tsx").then(m => ({ default: m.FeesModule })));
+const EprModule = lazy(() => import("../epr/EprModule.tsx").then(m => ({ default: m.EprModule })));
+const DocsModule = lazy(() => import("../docs/DocsModule.tsx").then(m => ({ default: m.DocsModule })));
+const BvmtModule = lazy(() => import("../bvmt/BvmtModule.tsx").then(m => ({ default: m.BvmtModule })));
+const KtmtModule = lazy(() => import("../ktmt/KtmtModule.tsx").then(m => ({ default: m.KtmtModule })));
+const CollectModule = lazy(() => import("../collect/CollectModule.tsx").then(m => ({ default: m.CollectModule })));
+const ProductionModule = lazy(() => import("../prod/ProductionModule.tsx").then(m => ({ default: m.ProductionModule })));
 import { AMBIENT_POINTS, AMBIENT_LIMIT_1H, AMBIENT_ISSUES, backgroundPreset, KKXQ_SNN } from "../data/ambient";
 import { SESSIONS, TRAINEES } from "../data/training2026";
 import { FORMS, PROCEDURES, FORM_CATALOG, F_CATALOG, PENALTY_GAPS, OPEN_ITEMS } from "../data/isoForms";
@@ -86,7 +89,7 @@ const CL_ITEMS = [
 // ═══════════════════════════════════════════════════════════════
 // MODULE: CONTRACTOR MANAGEMENT
 // ═══════════════════════════════════════════════════════════════
-function ContractorModule({ contractors, setContractors, ptw, setPTW }) {
+function ContractorModule({ contractors, setContractors, ptw, setPTW }: any) {
   const [tab, setTab] = useState("list");
   const [selected, setSelected] = useState(null);
   const [showCheckin, setShowCheckin] = useState(false);
@@ -576,7 +579,7 @@ function ContractorModule({ contractors, setContractors, ptw, setPTW }) {
 // ═══════════════════════════════════════════════════════════════
 // MODULE: INTERNAL SAFETY (Checklist + Incidents)
 // ═══════════════════════════════════════════════════════════════
-function SafetyModule({ checklists, setChecklists, incidents, setIncidents }) {
+function SafetyModule({ checklists, setChecklists, incidents, setIncidents }: any) {
   const [tab, setTab] = useState("checklist");
   const [activeCheck, setActiveCheck] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -823,7 +826,7 @@ const fmtN = (v, d=1) => Number.isFinite(v) ? v.toLocaleString("vi-VN", { maximu
 const fmtC = (v) => !Number.isFinite(v) ? "—" : v>=100 ? fmtN(v,0) : v>=10 ? fmtN(v,1) : v>=1 ? fmtN(v,2) : fmtN(v,3);
 const fmtDist = (m) => m>=1000 ? `${fmtN(m/1000, m>=10000?1:2)} km` : `${fmtN(m,0)} m`;
 
-function NumIn({ label, unit, value, onChange, step="any", min, hint }) {
+function NumIn({ label, unit, value, onChange, step="any", min, hint }: any) {
   const [f, setF] = useState(false);
   return (
     <label style={{ display:"block", minWidth:0 }}>
@@ -840,7 +843,7 @@ function NumIn({ label, unit, value, onChange, step="any", min, hint }) {
   );
 }
 
-function SelIn({ label, value, onChange, options }) {
+function SelIn({ label, value, onChange, options }: any) {
   return (
     <label style={{ display:"block", minWidth:0 }}>
       <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:5, textTransform:"uppercase", letterSpacing:".5px" }}>{label}</div>
@@ -851,7 +854,7 @@ function SelIn({ label, value, onChange, options }) {
   );
 }
 
-function InGroup({ title, children }) {
+function InGroup({ title, children }: any) {
   return (
     <div style={{ marginBottom:16 }}>
       <div style={{ fontSize:11, fontWeight:700, color:T.text, marginBottom:10, paddingBottom:6, borderBottom:`1px solid ${T.border}` }}>{title}</div>
@@ -869,7 +872,7 @@ function rampColor(t) {
 }
 const DECADES = 3;
 
-function PlumeMap({ model, z, cRef, bg, limit, receptor, xPlot, yPlot }) {
+function PlumeMap({ model, z, cRef, bg, limit, receptor, xPlot, yPlot }: any) {
   const ref = useRef(null);
   const [hover, setHover] = useState(null);
   const W = 760, Hc = 300, PAD = { l:58, r:12, t:12, b:28 };
@@ -1583,7 +1586,7 @@ function GpmtModule() {
 // ═══════════════════════════════════════════════════════════════
 // MODULE: NGUỒN THẤP · NGUỒN ĐƯỜNG · NGUỒN MẶT (Giáo trình, mục 1.2.3)
 // ═══════════════════════════════════════════════════════════════
-function ResultRow({ label, value, unit, sub, pct }) {
+function ResultRow({ label, value, unit, sub, pct }: any) {
   return (
     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", gap:10, padding:"7px 0", borderBottom:`1px solid ${T.border}66` }}>
       <div style={{ fontSize:11, color:T.sub, minWidth:0 }}>{label}{sub && <div style={{ fontSize:10, color:T.dim }}>{sub}</div>}</div>
@@ -1987,7 +1990,7 @@ function FacilityModule() {
 const FORM_STORE = "hse-isoforms-v1";
 const fmtCell = (f, v) => f?.type==="check" ? (v ? "✓" : "—") : f?.type==="date" && v ? fmtDateVi(v) : (v ?? "");
 
-function DigitalForm({ def, records, setRecords }) {
+function DigitalForm({ def, records, setRecords }: any) {
   const blank = () => Object.fromEntries(def.fields.map(f=>[f.k, f.type==="check" ? false : f.k==="date" ? new Date().toISOString().slice(0,10) : ""]));
   const [rec, setRec] = useState(blank);
   const [editIdx, setEditIdx] = useState(null);
@@ -2180,6 +2183,16 @@ function AppInner() {
   const auth = useAuth();
   const isMobile = useIsMobile();
   const [drawer, setDrawer] = useState(false);
+  const stateRef = useRef({ drawer:false, active:"dashboard" });
+  useEffect(() => { stateRef.current = { drawer, active }; });
+  useEffect(() => {
+    let off = () => {}; let alive = true;
+    initNative({
+      onBack: () => { const st = stateRef.current; if (st.drawer) { setDrawer(false); return true; } if (st.active !== "dashboard") { setActive("dashboard"); return true; } return false; },
+      onDeepLink: async url => { try { const ok = await auth.api?.handleDeepLink?.(url); if (ok) auth.reload(); } catch (e) {} },
+    }).then(f => { if (alive) off = f; else f(); });
+    return () => { alive = false; off(); };
+  }, []);
   useEffect(() => { try { if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.Capacitor) navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch (e) {} }, []);
   const [active, setActive] = useState("dashboard");
   const empty = isEmptyStart();
@@ -2236,11 +2249,11 @@ function AppInner() {
     }
   };
 
-  const render = () => <ErrorBoundary key={active}><PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate></ErrorBoundary>;
+  const render = () => <ErrorBoundary key={active}><Suspense fallback={<div role="status" style={{ padding:40, textAlign:"center", color:T.sub }}>Đang tải mô-đun…</div>}><PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate></Suspense></ErrorBoundary>;
 
   const navGroups = [...NAV_GROUPS, { group:"👤 Tài Khoản", items:[
     { id:"backup", icon:"💾", label:"Sao lưu dữ liệu" },
-    { id:"wallet", icon:"💳", label:"Ví Credit & Nạp Tiền" },
+    ...(hidePurchases() ? [] : [{ id:"wallet", icon:"💳", label:"Ví Credit & Nạp Tiền" }]),
     { id:"induction", icon:"🦺", label:"Huấn Luyện Vào Nhà Máy (15 phút)" },
     ...(auth.me?.is_admin ? [{ id:"admin", icon:"🛠", label:"Quản Trị" }] : []),
   ] }];
@@ -2284,7 +2297,7 @@ function AppInner() {
                 const isActive = active===item.id || (item.id==="safety"&&active==="incidents");
                 const badgeCount = item.badge ? badges[item.badge] : 0;
                 return (
-                  <button key={item.id} onClick={()=>setActive(item.id)} style={{
+                  <button key={item.id} onClick={()=>{ setActive(item.id); setDrawer(false); }} style={{
                     width:"100%", display:"flex", alignItems:"center", gap:8,
                     padding:isMobile?`12px 12px`:`9px ${sc?"10px":"12px"}`, minHeight:isMobile?44:undefined,
                     borderRadius:10, marginBottom:2,
@@ -2353,7 +2366,7 @@ function AppInner() {
             ))}
             {!isMobile && <div style={{ width:1, height:20, background:T.border, margin:"0 4px" }}/>}
             {!isMobile && <div style={{ fontSize:10, color:T.sub, fontFamily:"'DM Mono',monospace" }}>{time}</div>}
-            <button onClick={()=>setActive("wallet")} title="Ví credit" aria-label="Ví credit" style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:16, padding:isMobile?"10px 10px":"4px 10px", minHeight:isMobile?44:undefined, color:T.green, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"'DM Mono',monospace" }}>💳 {auth.me?.balance ?? 0}{isMobile?"":" credit"}</button>
+            {!hidePurchases() && <button onClick={()=>setActive("wallet")} title="Ví credit" aria-label="Ví credit" style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:16, padding:isMobile?"10px 10px":"4px 10px", minHeight:isMobile?44:undefined, color:T.green, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"'DM Mono',monospace" }}>💳 {auth.me?.balance ?? 0}{isMobile?"":" credit"}</button>}
             {!isMobile && <div title={auth.me?.email} style={{ width:30, height:30, borderRadius:"50%", background:G.green, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:700, color:"#04120d" }}>{(auth.me?.profile?.full_name || auth.me?.email || "?").slice(0,1).toUpperCase()}</div>}
             {!isMobile && <button onClick={async()=>{ await auth.api.signOut(); auth.reload(); }} style={{ background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"4px 9px", color:T.sub, fontSize:11, cursor:"pointer" }}>Đăng xuất</button>}
           </div>

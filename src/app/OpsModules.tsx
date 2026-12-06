@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 // Dashboard, Nước thải, Năng lượng, Chất thải, GRI, Hóa chất, Sao lưu — dùng số liệu từ báo cáo (không số cứng); số vận hành nhập tay lưu bền.
 import { useMemo, useState } from "react";
 import { AreaChart, Area, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Legend } from "recharts";
@@ -15,14 +15,14 @@ import { computeYear, OPTS_2023, OPTS_2024, efGridFor } from "../lib/ghg.ts";
 import { CONTROLLED_CHEMICALS } from "../data/facility.ts";
 
 const f = (v, d = 0) => (typeof v === "number" && isFinite(v) ? v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
-const card = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: "16px 16px 12px", minWidth: 0 };
-const inp = { background: T.ghost, border: `1px solid ${T.border}`, borderRadius: 8, padding: "9px 10px", color: T.text, fontSize: 12, outline: "none", fontFamily: "inherit", minWidth: 0 };
-const Empty = ({ children }) => <div style={{ color: T.dim, fontSize: 12, padding: "10px 0" }}>{children}</div>;
+const card: any = { background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: "16px 16px 12px", minWidth: 0 };
+const inp: any = { background: T.ghost, border: `1px solid ${T.border}`, borderRadius: 8, padding: "9px 10px", color: T.text, fontSize: 12, outline: "none", fontFamily: "inherit", minWidth: 0 };
+const Empty = ({ children }: any) => <div style={{ color: T.dim, fontSize: 12, padding: "10px 0" }}>{children}</div>;
 const dl = (name, text, mime = "text/csv;charset=utf-8") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 const DEMO_NOTE = "DỮ LIỆU DEMO — không dùng nộp cơ quan";
 
 // ───────────────────────── Dashboard ─────────────────────────
-export function DashboardModule({ contractors, incidents, checklists, ptw, setActive }) {
+export function DashboardModule({ contractors, incidents, checklists, ptw, setActive }: any) {
   const [custom, setCustom] = usePersisted("hse-deadlines-v1", () => []);
   const [nd, setNd] = useState({ label: "", date: "" });
   const inside = contractors.filter(c => c.status === "inside").length, pending = contractors.filter(c => c.status === "pending").length;
@@ -220,7 +220,7 @@ export function WasteModule() {
 }
 
 // ───────────────────────── GRI ─────────────────────────
-export function GRIModule({ incidents = [], checklists = [] }) {
+export function GRIModule({ incidents = [], checklists = [] }: any) {
   const [year, setYear] = useState(2024);
   const demo = demoMode();
   const act = year === 2023 ? ACTIVITY_2023 : year === 2024 ? ACTIVITY_2024 : ACTIVITY_2025_KTMT;

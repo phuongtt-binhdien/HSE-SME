@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthContext.tsx";
 import { errText } from "./api.ts";
@@ -8,7 +8,7 @@ import { Card, Btn, Msg, C, fmtVnd, fmtDate } from "./ui.tsx";
 
 const STATUS = { pending: ["Chờ duyệt", C.amber], approved: ["Đã cộng credit", C.green], rejected: ["Từ chối", C.red], cancelled: ["Đã hủy", C.dim] };
 
-export function WalletModule({ setActive }) {
+export function WalletModule({ setActive }: any) {
   const a = useAuth(); const cat = a.catalog; const st = cat.settings; const bankReady = !!(st.bank_bin && st.bank_account);
   const [sel, setSel] = useState(null); const [topup, setTopup] = useState(null); const [qr, setQr] = useState(""); const [topups, setTopups] = useState([]); const [ledger, setLedger] = useState([]);
   const [code, setCode] = useState(""); const [msg, setMsg] = useState(null); const [busy, setBusy] = useState(false);

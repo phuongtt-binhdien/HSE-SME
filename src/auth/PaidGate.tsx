@@ -1,12 +1,12 @@
-"use client";
 // @ts-nocheck
+"use client";
 import { useState } from "react";
 import { useAuth } from "./AuthContext.tsx";
 import { errText } from "./api.ts";
 import { Card, Btn, Msg, C, fmtDate } from "./ui.tsx";
 
 /** Khóa dịch vụ trả phí: mở khóa theo phiên (mặc định 24 giờ) bằng credit; dịch vụ yêu cầu huấn luyện an toàn kiểm tra thêm điều kiện này. */
-export function PaidGate({ id, setActive, children }) {
+export function PaidGate({ id, setActive, children }: any) {
   const a = useAuth(); const s = a.service(id); const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
   if (!s) return children;                                   // tab miễn phí
   if (a.hasPass(id)) return children;

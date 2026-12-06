@@ -1,15 +1,15 @@
-"use client";
 // @ts-nocheck
+"use client";
 // EPR bao bì (Nghị định 110/2026/NĐ-CP): số lượng bao bì → khối lượng V, đóng góp Quỹ BVMT Việt Nam (F = V×R×Fs), so sánh thuê đơn vị tái chế, tiến độ, danh sách kiểm tra.
 import { useEffect, useState } from "react";
 import { EPR_DECLARATIONS, EPR_QUOTE, EPR_TIMELINE, EPR_CHECKLIST, EPR_NOTES } from "../data/epr.ts";
 import { fundAmount, mandatoryKg, recyclerCost, packagingKg, R_SOFT, FS_2026, FS_OLD, VAT } from "../lib/epr.ts";
 
-const C = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
-const card = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
-const h = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
+const C: any = { card: "#0d1320", line: "#1d2d40", txt: "#e6edf7", sub: "#9fb0c6", dim: "#6b7f99", green: "#00e5a0", amber: "#ffb020", red: "#ff3860" };
+const card: any = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, minWidth: 0 };
+const h: any = { font: "700 14px 'Syne','Outfit',system-ui", color: C.txt, marginBottom: 10 };
 const vnd = v => `${Math.round(v).toLocaleString("vi-VN")} đ`, num = (v, d = 0) => Number(v).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
-const th = { textAlign: "left", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub };
+const th: any = { textAlign: "left", color: C.dim, fontWeight: 500, padding: "4px 8px", whiteSpace: "nowrap" }, td: any = { padding: "4px 8px", borderTop: `1px solid ${C.line}`, color: C.sub };
 const input = { width: 96, background: "#080c14", color: C.txt, border: `1px solid ${C.line}`, borderRadius: 6, padding: "4px 6px", font: "12px 'DM Mono',monospace" };
 const KEY = "hse-epr-v1", BASE_V = 1_112_754.72;
 

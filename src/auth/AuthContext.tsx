@@ -1,5 +1,5 @@
-"use client";
 // @ts-nocheck
+"use client";
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { getApi, errText } from "./api.ts";
 import { AuthStyle, C, Btn, Msg, Card } from "./ui.tsx";
@@ -7,7 +7,7 @@ import { AuthStyle, C, Btn, Msg, Card } from "./ui.tsx";
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children }: any) {
   const [st, setSt] = useState({ loading: true, user: null, me: null, catalog: null, backendError: false, recovery: false });
   const apiRef = useRef(null);
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("Kết nối máy chủ tài khoản quá chậm — thử tải lại trang hoặc mở bản demo (?demo=1).")), ms))]);
@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
   return <Ctx.Provider value={value}><AuthStyle />{children}</Ctx.Provider>;
 }
 
-export function AuthGate({ children }) {
+export function AuthGate({ children }: any) {
   const a = useAuth();
   if (a.loading) return <div style={{ minHeight: "100vh", background: C.bg, color: C.sub, display: "grid", placeItems: "center", fontFamily: "'Outfit',system-ui" }}>Đang tải…</div>;
   if (a.backendError) return <Screen><Card title="Máy chủ tài khoản chưa sẵn sàng">
@@ -49,7 +49,7 @@ export function AuthGate({ children }) {
   return children;
 }
 
-const Screen = ({ children }) => <div style={{ minHeight: "100vh", background: C.bg, color: C.txt, display: "grid", placeItems: "center", padding: 16, fontFamily: "'Outfit',system-ui" }}><div style={{ width: "100%", maxWidth: 440 }}>{children}</div></div>;
+const Screen = ({ children }: any) => <div style={{ minHeight: "100vh", background: C.bg, color: C.txt, display: "grid", placeItems: "center", padding: 16, fontFamily: "'Outfit',system-ui" }}><div style={{ width: "100%", maxWidth: 440 }}>{children}</div></div>;
 
 function NewPasswordScreen() {
   const a = useAuth(); const [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [busy, setBusy] = useState(false), [msg, setMsg] = useState(null);
