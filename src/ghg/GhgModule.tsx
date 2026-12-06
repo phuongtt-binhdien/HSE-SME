@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { GHG_REPORT, RESULT_2023, MONTHLY_2023, MONTHS, ACTIVITY_2023, GHG_REVIEW, GHG_REPORT_2024, RESULT_2024, ACTIVITY_2024, GHG_REVIEW_2024, ACTIVITY_2025_KTMT, KTMT_2025_DRAFT_NOTES } from "../data/ghg.ts";
 import { verify, summary } from "../lib/ghgVerify.ts";
+import { demoMode } from "../lib/storageNs.ts";
 import { SIGNING, PRINTED_NOTES } from "../data/ghgPrinted.ts";
 import { computeYear, EMPTY_YEAR, FUELS, GWP, EF_GRID_2023, OPTS_2023, OPTS_2024 } from "../lib/ghg.ts";
 
@@ -31,8 +32,8 @@ export function GhgModule() {
   const cmp = YR.map(([k, n, a, b]) => ({ name: n, "2023": a, "2024": b })); const dpct = (a, b) => (a > 0 && b > 0 ? `${b > a ? "+" : ""}${f((b / a - 1) * 100, 1)} %` : "—");
   const vs = verify(), vsum = summary(vs), [showAll, setShowAll] = useState(false);
   const loadDraft = () => { save({ ...inputs, 2025: { ...ACTIVITY_2025_KTMT } }); setYear(2025); };
-  const csv = () => { const rows = [["Hạng mục", "Phạm vi", "2023 (tCO2e)", "2024 (tCO2e)", `${year} (tCO2e)`], ...ry.rows.map(x => [x.label, x.scope, (r23.rows.find(z => z.key === x.key)?.co2e || 0).toFixed(3), (r24.rows.find(z => z.key === x.key)?.co2e || 0).toFixed(3), x.co2e.toFixed(3)]), ["Tổng", "", r23.total.toFixed(3), r24.total.toFixed(3), ry.total.toFixed(3)]];
-    const blob = new Blob(["﻿" + rows.map(r => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `kiem-ke-knk-${year}.csv`; a.click(); };
+  const csv = () => { const rows = [...(demoMode() ? [["# DỮ LIỆU DEMO — không dùng nộp cơ quan"]] : []), ["Hạng mục", "Phạm vi", "2023 (tCO2e)", "2024 (tCO2e)", `${year} (tCO2e)`], ...ry.rows.map(x => [x.label, x.scope, (r23.rows.find(z => z.key === x.key)?.co2e || 0).toFixed(3), (r24.rows.find(z => z.key === x.key)?.co2e || 0).toFixed(3), x.co2e.toFixed(3)]), ["Tổng", "", r23.total.toFixed(3), r24.total.toFixed(3), ry.total.toFixed(3)]];
+    const blob = new Blob(["﻿" + rows.map(r => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `kiem-ke-knk-${year}${demoMode() ? "-DEMO" : ""}.csv`; a.click(); };
   const KPI = (l, v, u, s, col) => <div style={{ ...card, flex: "1 1 190px" }}><div style={{ color: C.dim, fontSize: 10, textTransform: "uppercase", letterSpacing: ".5px" }}>{l}</div><div style={{ font: "800 26px 'Syne'", color: col, marginTop: 4 }}>{v} <span style={{ fontSize: 12, color: C.sub }}>{u}</span></div><div style={{ color: C.dim, fontSize: 11, marginTop: 2 }}>{s}</div></div>;
   const th = { textAlign: "left", color: C.dim, fontSize: 10, textTransform: "uppercase", padding: "6px 8px" }, td = { padding: "7px 8px", borderTop: `1px solid ${C.line}`, fontSize: 12 };
   return <div style={{ display: "grid", gap: 14, color: C.txt }}>

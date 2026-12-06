@@ -2,6 +2,7 @@
 // @ts-nocheck
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { T, G, CSS, Mono, Syne, Pill, Dot, Divider, Spinner, KPICard, StatusChip, SevPill, TypePill, ProgressBar, Field, inputStyle, Input, Select, Btn, Table, TD, Modal, AlertBox, SectionHeader, ChartTip } from "./ui.tsx";
 import { AreaChart, Area, BarChart, Bar, LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts";
 import { buildModel, maxOnCenterline, sigmas, windExponent, emissionRateFromStack, celsiusToK, STABILITY_LABELS, X_MIN, U_MIN,
   screenWorstCase, screenAtDistance, SCREEN_WINDS, actualFlow, normalFlow, exitVelocity, gepHeight,
@@ -24,46 +25,15 @@ import { BvmtModule } from "../bvmt/BvmtModule.tsx";
 import { KtmtModule } from "../ktmt/KtmtModule.tsx";
 import { CollectModule } from "../collect/CollectModule.tsx";
 import { ProductionModule } from "../prod/ProductionModule.tsx";
+import { DashboardModule, WastewaterModule, EnergyModule, WasteModule, GRIModule, ChemModule, BackupModule } from "./OpsModules.tsx";
+import { usePersisted } from "../lib/usePersisted.ts";
+import { installStorageNamespace, demoMode, isEmptyStart } from "../lib/storageNs.ts";
+installStorageNamespace();
 import { AMBIENT_POINTS, AMBIENT_LIMIT_1H, AMBIENT_ISSUES, backgroundPreset, KKXQ_SNN } from "../data/ambient";
 import { SESSIONS, TRAINEES } from "../data/training2026";
 import { FORMS, PROCEDURES, FORM_CATALOG, F_CATALOG, PENALTY_GAPS, OPEN_ITEMS } from "../data/isoForms";
 import { WWTP_RETROFIT, NH3_TOWER_BOQ, FURNACE_COMPARE, LINE2_EQUIPMENT, LINE2_LAYOUT, BOILER_TENDER, PLANT, CONTROLLED_CHEMICALS, DOCUMENTS, LEGAL_BASIS, SAFETY_RULES, DATA_GAPS, EMISSION_SOURCES, MONITORING_2026, MONITORING_WATER_2026, GPMT_ADJUSTMENT } from "../data/facility";
 import { wideBuildingDownwind, wideBuildingWake, lineSource, canyonLeeward, canyonWindward, ppmToMgM3, psi, PSI_TABLE, giffordHanna, boxModel } from "../lib/lowSources";
-
-// ═══════════════════════════════════════════════════════════════
-// DESIGN SYSTEM — Industrial Precision
-// ═══════════════════════════════════════════════════════════════
-const T = {
-  bg:      "#05080f",
-  surface: "#090d17",
-  card:    "#0d1320",
-  card2:   "#111827",
-  border:  "#162030",
-  border2: "#1d2d40",
-  // Accents
-  green:  "#00e5a0",
-  red:    "#ff3860",
-  amber:  "#ffb020",
-  blue:   "#3b9eff",
-  violet: "#8b5cf6",
-  cyan:   "#06d6d0",
-  orange: "#ff7043",
-  // Text
-  text:   "#dde8f5",
-  sub:    "#7a9ab8",
-  dim:    "#3a5068",
-  ghost:  "#1a2535",
-};
-
-const G = {
-  green:  `linear-gradient(135deg, #00e5a0, #00b37d)`,
-  red:    `linear-gradient(135deg, #ff3860, #c0143c)`,
-  amber:  `linear-gradient(135deg, #ffb020, #e08800)`,
-  blue:   `linear-gradient(135deg, #3b9eff, #1a70d4)`,
-  violet: `linear-gradient(135deg, #8b5cf6, #6d28d9)`,
-  cyan:   `linear-gradient(135deg, #06d6d0, #0598aa)`,
-  orange: `linear-gradient(135deg, #ff7043, #d84315)`,
-};
 
 // ═══════════════════════════════════════════════════════════════
 // SEED DATA
@@ -98,29 +68,8 @@ const initChecklists = [
   { id:"CL-004", area:"Lò hơi", date:"16/05", shift:"Sáng", total:10, pass:10, done:true, inspector:"Phạm V.D", failItems:[] },
 ];
 
-const ENERGY_DATA = [
-  { m:"T1", kwh:142000, water:2850, co2:63.3, npk:1850 },
-  { m:"T2", kwh:128000, water:2640, co2:57.1, npk:1680 },
-  { m:"T3", kwh:155000, water:2990, co2:69.1, npk:2100 },
-  { m:"T4", kwh:149000, water:3100, co2:66.4, npk:2020 },
-  { m:"T5", kwh:138000, water:2780, co2:61.5, npk:1900 },
-];
 
-const WW_DATA = [
-  { m:"T1", cod:42, nh4:3.1, bod5:18 },
-  { m:"T2", cod:38, nh4:2.8, bod5:21 },
-  { m:"T3", cod:44, nh4:4.2, bod5:15 },
-  { m:"T4", cod:35, nh4:3.5, bod5:19 },
-  { m:"T5", cod:49, nh4:4.8, bod5:22 },
-];
 
-const WASTE_DATA = [
-  { m:"T1", ctnh:0.85, cn:12.1, sh:4.2 },
-  { m:"T2", ctnh:0.62, cn:10.5, sh:3.8 },
-  { m:"T3", ctnh:1.10, cn:13.2, sh:4.5 },
-  { m:"T4", ctnh:0.78, cn:11.8, sh:4.1 },
-  { m:"T5", ctnh:0.91, cn:10.9, sh:3.9 },
-];
 
 const CL_ITEMS = [
   "Biển cảnh báo nguy hiểm đầy đủ, rõ ràng","Lối thoát hiểm không bị chặn",
@@ -132,384 +81,8 @@ const CL_ITEMS = [
 ];
 
 // ═══════════════════════════════════════════════════════════════
-// GLOBAL CSS
-// ═══════════════════════════════════════════════════════════════
-const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap');
-*{box-sizing:border-box;margin:0;padding:0;}
-body{background:${T.bg};color:${T.text};font-family:'Outfit',sans-serif;}
-::-webkit-scrollbar{width:4px;height:4px;}
-::-webkit-scrollbar-track{background:${T.bg};}
-::-webkit-scrollbar-thumb{background:${T.border2};border-radius:2px;}
-input,select,textarea{font-family:'Outfit',sans-serif!important;}
-input::placeholder,textarea::placeholder{color:${T.dim}!important;}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulseGlow{0%,100%{opacity:.5}50%{opacity:1}}
-@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
-@keyframes ripple{to{transform:scale(2.5);opacity:0}}
-@keyframes scanBar{0%{top:10%}50%{top:80%}100%{top:10%}}
-@keyframes countUp{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
-.anim-fade{animation:fadeIn .28s ease-out}
-.anim-pop{animation:pop .22s ease-out}
-.anim-slide{animation:slideIn .22s ease-out}
-.skeleton{background:linear-gradient(90deg,${T.border} 25%,${T.ghost} 50%,${T.border} 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;}
-button:active{transform:scale(.97)!important;}
-@media (max-width:820px){
-  input,select,textarea{font-size:16px!important;}
-  [style*="grid-template-columns:"]:not([style*="auto-fit"]):not([style*="auto-fill"]){grid-template-columns:minmax(0,1fr)!important;}
-  main table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
-  main img,main svg,main canvas{max-width:100%;}
-  main pre{white-space:pre-wrap;word-break:break-word;}
-}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
-`;
-
-// ═══════════════════════════════════════════════════════════════
-// PRIMITIVE COMPONENTS
-// ═══════════════════════════════════════════════════════════════
-const Mono = ({ c, s=11, w=600, children }) => (
-  <span style={{ fontFamily:"'DM Mono',monospace", fontSize:s, color:c||T.sub, fontWeight:w }}>{children}</span>
-);
-
-const Syne = ({ s=14, w=700, c, children, style={} }) => (
-  <span style={{ fontFamily:"'Syne',sans-serif", fontSize:s, fontWeight:w, color:c||T.text, ...style }}>{children}</span>
-);
-
-function Pill({ label, color, bg, size=10 }) {
-  return <span style={{ fontSize:size, fontWeight:700, color, background:bg||color+"20", padding:`${size>10?"3px 9px":"2px 7px"}`, borderRadius:20, whiteSpace:"nowrap", letterSpacing:".3px" }}>{label}</span>;
-}
-
-function Dot({ color, pulse=false, size=7 }) {
-  return <span style={{ display:"inline-block", width:size, height:size, borderRadius:"50%", background:color, boxShadow:pulse?`0 0 8px ${color}66`:"none", animation:pulse?"pulseGlow 2s ease-in-out infinite":"none", flexShrink:0 }} />;
-}
-
-function Divider({ margin="12px 0" }) {
-  return <div style={{ height:1, background:T.border, margin }} />;
-}
-
-function Spinner({ size=16, color=T.green }) {
-  return <span style={{ display:"inline-block", width:size, height:size, border:`2px solid ${T.border}`, borderTop:`2px solid ${color}`, borderRadius:"50%", animation:"spin .7s linear infinite", flexShrink:0 }} />;
-}
-
-function KPICard({ icon, label, value, unit, color, sub, loading, trend, onClick }) {
-  return (
-    <div onClick={onClick} className="anim-pop" style={{
-      background:T.card, border:`1px solid ${T.border}`,
-      borderTop:`2px solid ${color}`, borderRadius:14,
-      padding:"16px 16px 14px", flex:1, minWidth:130,
-      cursor:onClick?"pointer":"default", transition:"border-color .15s",
-    }}
-    onMouseEnter={e=>onClick&&(e.currentTarget.style.borderColor=color+"88")}
-    onMouseLeave={e=>onClick&&(e.currentTarget.style.borderColor=T.border)}>
-      {icon && <div style={{ fontSize:20, marginBottom:8 }}>{icon}</div>}
-      {loading
-        ? <div className="skeleton" style={{ height:28, width:"60%", marginBottom:6 }} />
-        : <div style={{ fontSize:26, fontWeight:800, color:T.text, lineHeight:1, animation:"countUp .4s ease-out" }}>
-            {value ?? "—"}
-            {unit && <span style={{ fontSize:12, color:T.sub, fontWeight:500 }}> {unit}</span>}
-          </div>}
-      <div style={{ fontSize:10, color:T.sub, marginTop:5, textTransform:"uppercase", letterSpacing:".6px", fontWeight:600 }}>{label}</div>
-      {sub && <div style={{ fontSize:10, color, marginTop:4, fontWeight:600 }}>{sub}</div>}
-      {trend && <div style={{ fontSize:10, color:trend>0?T.green:T.red, marginTop:3 }}>{trend>0?"▲":"▼"} {Math.abs(trend)}% vs T4</div>}
-    </div>
-  );
-}
-
-function StatusChip({ status }) {
-  const m = {
-    inside:   { label:"● Trong NM",   color:T.green },
-    outside:  { label:"○ Đã ra ngoài",color:T.dim },
-    pending:  { label:"◈ Chờ induction",color:T.amber },
-    active:   { label:"● Còn hiệu lực",color:T.green },
-    closed:   { label:"○ Đã đóng",    color:T.dim },
-    open:     { label:"● Đang mở",    color:T.red },
-    done:     { label:"✓ Hoàn thành", color:T.green },
-  };
-  const s = m[status]||m.outside;
-  return <Pill label={s.label} color={s.color} />;
-}
-
-function SevPill({ sev }) {
-  const m = { minor:{c:T.amber,l:"Nhẹ"}, moderate:{c:T.orange,l:"Trung bình"}, major:{c:T.red,l:"Nghiêm trọng"}, critical:{c:"#ff0033",l:"Khẩn cấp"} };
-  const s = m[sev]||m.minor;
-  return <Pill label={s.l} color={s.c} />;
-}
-
-function TypePill({ type }) {
-  const m = { near_miss:{c:T.amber,l:"Near Miss"}, violation:{c:T.orange,l:"Vi phạm"}, injury:{c:T.red,l:"Chấn thương"}, spill:{c:T.violet,l:"Tràn HHC"} };
-  const s = m[type]||m.near_miss;
-  return <Pill label={s.l} color={s.c} />;
-}
-
-function ProgressBar({ val, max, color=T.green, h=5 }) {
-  const pct = Math.min((val/max)*100, 100);
-  return (
-    <div style={{ width:"100%", height:h, background:T.border, borderRadius:h/2, overflow:"hidden" }}>
-      <div style={{ width:`${pct}%`, height:"100%", background:color, borderRadius:h/2, transition:"width .5s ease" }} />
-    </div>
-  );
-}
-
-// Input / Form
-function Field({ label, hint, error, children }) {
-  return (
-    <div style={{ marginBottom:14 }}>
-      {label && <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:6, textTransform:"uppercase", letterSpacing:".6px" }}>{label}</div>}
-      {children}
-      {hint && <div style={{ fontSize:10, color:T.dim, marginTop:4 }}>{hint}</div>}
-      {error && <div style={{ fontSize:10, color:T.red, marginTop:4 }}>⚠ {error}</div>}
-    </div>
-  );
-}
-
-const inputStyle = (focus) => ({
-  width:"100%", background:T.ghost, border:`1.5px solid ${focus?T.green:T.border}`,
-  borderRadius:10, padding:"10px 13px", color:T.text, fontSize:13,
-  outline:"none", fontFamily:"'Outfit',sans-serif", transition:"border-color .15s",
-});
-
-function Input({ label, hint, multiline, ...props }) {
-  const [f, setF] = useState(false);
-  const s = inputStyle(f);
-  return (
-    <Field label={label} hint={hint}>
-      {multiline
-        ? <textarea rows={3} {...props} style={{...s, resize:"none"}} onFocus={()=>setF(true)} onBlur={()=>setF(false)} />
-        : <input {...props} style={s} onFocus={()=>setF(true)} onBlur={()=>setF(false)} />}
-    </Field>
-  );
-}
-
-function Select({ label, options, ...props }) {
-  return (
-    <Field label={label}>
-      <select {...props} style={{ ...inputStyle(false), cursor:"pointer" }}>
-        {options.map(o=><option key={o.v??o} value={o.v??o}>{o.l??o}</option>)}
-      </select>
-    </Field>
-  );
-}
-
-function Btn({ children, onClick, color=T.green, loading, small, outline, full, disabled, variant="solid" }) {
-  const s = {
-    background: outline||variant==="ghost" ? "transparent" : (loading||disabled ? T.ghost : color),
-    color: outline||variant==="ghost" ? color : "#fff",
-    border: outline||variant==="ghost" ? `1.5px solid ${color}44` : "none",
-    borderRadius: small ? 9 : 12,
-    padding: small ? "7px 14px" : "11px 20px",
-    fontSize: small ? 11 : 13,
-    fontWeight: 700, fontFamily:"'Outfit',sans-serif",
-    cursor: loading||disabled ? "not-allowed" : "pointer",
-    display:"inline-flex", alignItems:"center", justifyContent:"center", gap:7,
-    width: full ? "100%" : "auto",
-    transition:"all .15s",
-    opacity: disabled ? .5 : 1,
-    letterSpacing:".2px",
-  };
-  return <button onClick={onClick} disabled={loading||disabled} style={s}>{loading ? <Spinner size={12} color={outline?color:"#fff"} /> : children}</button>;
-}
-
-function Table({ heads, rows, emptyMsg="Không có dữ liệu" }) {
-  return (
-    <div style={{ overflowX:"auto" }}>
-      <table style={{ width:"100%", borderCollapse:"collapse" }}>
-        <thead>
-          <tr>
-            {heads.map(h=>(
-              <th key={h} style={{ textAlign:"left", padding:"8px 12px", color:T.dim, borderBottom:`1px solid ${T.border}`, fontSize:10, textTransform:"uppercase", letterSpacing:".6px", fontWeight:700, whiteSpace:"nowrap" }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length===0
-            ? <tr><td colSpan={heads.length} style={{ padding:"30px 12px", textAlign:"center", color:T.dim, fontSize:12 }}>{emptyMsg}</td></tr>
-            : rows}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-const TD = ({ children, style={} }) => (
-  <td style={{ padding:"11px 12px", borderBottom:`1px solid ${T.border}22`, verticalAlign:"middle", fontSize:12, ...style }}>{children}</td>
-);
-
-function Modal({ show, title, onClose, children, width=520 }) {
-  if (!show) return null;
-  return (
-    <div style={{ position:"fixed", inset:0, background:"#000000bb", zIndex:200, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }} onClick={e=>e.target===e.currentTarget&&onClose?.()}>
-      <div className="anim-pop" style={{ background:T.card, borderRadius:20, border:`1px solid ${T.border2}`, width:"100%", maxWidth:width, maxHeight:"90vh", display:"flex", flexDirection:"column", boxShadow:"0 40px 80px #00000088" }}>
-        <div style={{ padding:"18px 22px 14px", borderBottom:`1px solid ${T.border}`, display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0 }}>
-          <Syne s={15}>{title}</Syne>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:T.sub, fontSize:20, cursor:"pointer", lineHeight:1 }}>×</button>
-        </div>
-        <div style={{ overflowY:"auto", padding:"18px 22px 22px", flex:1 }}>{children}</div>
-      </div>
-    </div>
-  );
-}
-
-function AlertBox({ msg, level="info", compact=false }) {
-  const colors = { info:T.blue, warn:T.amber, err:T.red, ok:T.green };
-  const icons  = { info:"ℹ", warn:"⚠", err:"🚨", ok:"✓" };
-  const c = colors[level]||T.blue;
-  return (
-    <div style={{ display:"flex", gap:9, padding:compact?"8px 11px":"11px 14px", background:`${c}10`, border:`1px solid ${c}33`, borderRadius:10, marginBottom:compact?8:12, fontSize:compact?11:12, alignItems:"flex-start" }}>
-      <span style={{ color:c, flexShrink:0, fontSize:14 }}>{icons[level]}</span>
-      <span style={{ color:T.text, lineHeight:1.5 }}>{msg}</span>
-    </div>
-  );
-}
-
-function SectionHeader({ title, sub, action }) {
-  return (
-    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
-      <div>
-        <Syne s={14} style={{ display:"block" }}>{title}</Syne>
-        {sub && <div style={{ fontSize:11, color:T.sub, marginTop:3 }}>{sub}</div>}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-const ChartTip = ({ active, payload, label }) => {
-  if (!active||!payload?.length) return null;
-  return (
-    <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:10, padding:"9px 13px", fontSize:11 }}>
-      <div style={{ color:T.sub, marginBottom:5 }}>{label}</div>
-      {payload.map(p=>(
-        <div key={p.dataKey} style={{ color:p.color, fontWeight:600 }}>{p.name||p.dataKey}: <span style={{ color:T.text }}>{typeof p.value==="number"?p.value.toLocaleString():p.value}</span></div>
-      ))}
-    </div>
-  );
-};
-
-// ═══════════════════════════════════════════════════════════════
 // MODULE: DASHBOARD (Unified)
 // ═══════════════════════════════════════════════════════════════
-function DashboardModule({ contractors, incidents, checklists, ptw, setActive }) {
-  const inside = contractors.filter(c=>c.status==="inside").length;
-  const pending = contractors.filter(c=>c.status==="pending").length;
-  const openInc = incidents.filter(i=>i.status==="open").length;
-  const pendingCL = checklists.filter(c=>!c.done).length;
-  const activePTW = ptw.filter(p=>p.status==="active").length;
-  const totalKwh = ENERGY_DATA.reduce((a,b)=>a+b.kwh,0);
-  const scope2 = (totalKwh*0.4457/1000).toFixed(1);
-  const nh3N2O = 0.033;
-  const totalCO2 = (parseFloat(scope2)+nh3N2O+4.12).toFixed(2);
-  const safetyPct = checklists.length ? (checklists.reduce((a,b)=>a+b.pass,0)/checklists.reduce((a,b)=>a+b.total,0)*100).toFixed(1) : 0;
-
-  const RADAR_DATA = [
-    { module:"Hóa Chất", score:98 },{ module:"Nước Thải", score:85 },
-    { module:"Năng Lượng", score:92 },{ module:"Chất Thải", score:95 },
-    { module:"An Toàn", score:Number(safetyPct)||90 },{ module:"Nhà Thầu", score:pending?70:94 },
-    { module:"GRI", score:88 },
-  ];
-
-  return (
-    <div className="anim-fade">
-      {/* Alerts */}
-      {pending>0 && <AlertBox level="warn" msg={`${pending} nhà thầu chờ Induction HSE — chưa được phép vào khu vực sản xuất`} />}
-      {openInc>0 && <AlertBox level="err" msg={`${openInc} sự cố đang mở cần điều tra và đóng trong 48h`} />}
-      {pendingCL>0 && <AlertBox level="warn" msg={`${pendingCL} checklist hôm nay chưa hoàn thành — Ca Chiều Phân xưởng NPK`} />}
-      <AlertBox level="info" msg="Quan trắc định kỳ Q2/2026 · Hạn nộp: 15/07/2026 · Báo cáo EPR 2026 hạn 31/12" compact />
-
-      {/* KPI row 1 — Environmental */}
-      <div style={{ marginBottom:8 }}>
-        <div style={{ fontSize:10, fontWeight:700, color:T.dim, textTransform:"uppercase", letterSpacing:".7px", marginBottom:10 }}>🌍 Môi Trường & GRI</div>
-        <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
-          <KPICard icon="🌫" label="CO₂e Scope 1+2 YTD" value={totalCO2} unit="tấn" color={T.violet} sub="NH₃+DO+Điện EVN" trend={-3.2} onClick={()=>setActive("gri")} />
-          <KPICard icon="⚡" label="Điện YTD" value={(totalKwh/1000).toFixed(0)} unit="MWh" color={T.amber} sub="GRI 302-1 · 2026" onClick={()=>setActive("energy")} />
-          <KPICard icon="🌊" label="QCVN 40 T5/2026" value="Cảnh báo" color={T.amber} sub="NH₄⁺ 4.8/5.0 mg/L" onClick={()=>setActive("wastewater")} />
-          <KPICard icon="☣" label="CTNH YTD" value="4.26" unit="tấn" color={T.red} sub="Chân Lý + Cao Gia Quý" onClick={()=>setActive("waste")} />
-        </div>
-      </div>
-
-      {/* KPI row 2 — HSE Control */}
-      <div style={{ marginBottom:16 }}>
-        <div style={{ fontSize:10, fontWeight:700, color:T.dim, textTransform:"uppercase", letterSpacing:".7px", marginBottom:10 }}>🛡 An Toàn & Kiểm Soát</div>
-        <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
-          <KPICard icon="👷" label="Nhà thầu trong NM" value={inside} color={T.green} sub={`${pending} chờ induction`} onClick={()=>setActive("contractors")} />
-          <KPICard icon="📋" label="PTW đang hoạt động" value={activePTW} color={T.blue} sub="Permit to Work" onClick={()=>setActive("ptw")} />
-          <KPICard icon="✅" label="Tuân thủ An toàn" value={`${safetyPct}%`} color={Number(safetyPct)>=90?T.green:T.amber} sub="Checklist tháng 5" onClick={()=>setActive("safety")} />
-          <KPICard icon="🚨" label="Sự cố đang mở" value={openInc} color={openInc>0?T.red:T.green} sub="INC mở / 30 ngày" onClick={()=>setActive("incidents")} />
-        </div>
-      </div>
-
-      {/* Charts row */}
-      <div style={{ display:"grid", gridTemplateColumns:"1.4fr 1fr", gap:14, marginBottom:14 }}>
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"16px 16px 10px" }}>
-          <div style={{ fontSize:12, fontWeight:700, marginBottom:14 }}>📈 Tổng hợp điện tiêu thụ & CO₂e</div>
-          <ResponsiveContainer width="100%" height={160}>
-            <AreaChart data={ENERGY_DATA}>
-              <defs>
-                <linearGradient id="gKwh" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={T.amber} stopOpacity={.3}/>
-                  <stop offset="95%" stopColor={T.amber} stopOpacity={0}/>
-                </linearGradient>
-                <linearGradient id="gCo2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={T.violet} stopOpacity={.25}/>
-                  <stop offset="95%" stopColor={T.violet} stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke={T.border} />
-              <XAxis dataKey="m" tick={{ fontSize:9, fill:T.dim }} />
-              <YAxis yAxisId="l" tick={{ fontSize:9, fill:T.dim }} />
-              <YAxis yAxisId="r" orientation="right" tick={{ fontSize:9, fill:T.dim }} domain={[50,75]} />
-              <Tooltip content={<ChartTip/>}/>
-              <Area yAxisId="l" type="monotone" dataKey="kwh" stroke={T.amber} fill="url(#gKwh)" strokeWidth={2} name="kWh" />
-              <Area yAxisId="r" type="monotone" dataKey="co2" stroke={T.violet} fill="url(#gCo2)" strokeWidth={2} name="tCO₂e" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"16px 16px 10px" }}>
-          <div style={{ fontSize:12, fontWeight:700, marginBottom:10 }}>🎯 Compliance Score</div>
-          <ResponsiveContainer width="100%" height={160}>
-            <RadarChart data={RADAR_DATA}>
-              <PolarGrid stroke={T.border} />
-              <PolarAngleAxis dataKey="module" tick={{ fontSize:9, fill:T.sub }} />
-              <Radar dataKey="score" stroke={T.green} fill={T.green} fillOpacity={.15} strokeWidth={2} />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Bottom: Contractor status + Recent incidents */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14 }}>
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16 }}>
-          <SectionHeader title="👷 Nhà thầu hôm nay" action={<span onClick={()=>setActive("contractors")} style={{ fontSize:11, color:T.green, cursor:"pointer", fontWeight:700 }}>Xem tất cả →</span>} />
-          {contractors.slice(0,4).map(c=>(
-            <div key={c.id} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"7px 0", borderBottom:`1px solid ${T.border}22` }}>
-              <div>
-                <div style={{ fontSize:12, fontWeight:600, color:T.text }}>{c.name}</div>
-                <div style={{ fontSize:10, color:T.sub, marginTop:1 }}>{c.company}</div>
-              </div>
-              <StatusChip status={c.status} />
-            </div>
-          ))}
-        </div>
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16 }}>
-          <SectionHeader title="🚨 Sự cố gần đây" action={<span onClick={()=>setActive("incidents")} style={{ fontSize:11, color:T.red, cursor:"pointer", fontWeight:700 }}>Xem tất cả →</span>} />
-          {incidents.slice(0,3).map(inc=>(
-            <div key={inc.id} style={{ padding:"7px 0", borderBottom:`1px solid ${T.border}22` }}>
-              <div style={{ display:"flex", gap:6, marginBottom:3 }}>
-                <TypePill type={inc.type}/><SevPill sev={inc.severity}/>
-                <Pill label={inc.source==="contractor"?"Nhà thầu":"Nội bộ"} color={inc.source==="contractor"?T.orange:T.blue} size={9}/>
-              </div>
-              <div style={{ fontSize:11, color:T.sub }}>{inc.area} · {inc.date}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════════════════════
 // MODULE: CONTRACTOR MANAGEMENT
 // ═══════════════════════════════════════════════════════════════
@@ -622,14 +195,14 @@ function ContractorModule({ contractors, setContractors, ptw, setPTW }) {
         <KPICard icon="🚪" label="Tổng nhà thầu hôm nay" value={contractors.length} color={T.sub} />
       </div>
 
-      {pending>0 && <AlertBox level="warn" msg={`${pending} nhà thầu chưa Induction — CTR-003 Lê Quốc Hùng (Điện lạnh Nam Bộ) cần hoàn thành trước khi vào`} />}
+      {pending>0 && <AlertBox level="warn" msg={`${pending} nhà thầu chưa Induction (${contractors.filter(c=>c.status==="pending").map(c=>`${c.id} ${c.name}${c.company?` — ${c.company}`:""}`).join("; ")}) cần hoàn thành trước khi vào`} />}
 
       {/* Tabs */}
-      <div style={{ display:"flex", gap:6, marginBottom:16, borderBottom:`1px solid ${T.border}`, paddingBottom:0 }}>
+      <div style={{ display:"flex", gap:6, marginBottom:16, borderBottom:`1px solid ${T.border}`, paddingBottom:0, overflowX:"auto", flexWrap:"nowrap", alignItems:"center" }}>
         {TABS.map(([id,label])=>(
-          <button key={id} onClick={()=>setTab(id)} style={{ background:"none", border:"none", borderBottom:tab===id?`2px solid ${T.green}`:"2px solid transparent", color:tab===id?T.green:T.sub, padding:"9px 14px", fontSize:12, fontWeight:tab===id?700:500, cursor:"pointer", fontFamily:"'Outfit',sans-serif", transition:"all .15s" }}>{label}</button>
+          <button key={id} onClick={()=>setTab(id)} style={{ whiteSpace:"nowrap", flexShrink:0, background:"none", border:"none", borderBottom:tab===id?`2px solid ${T.green}`:"2px solid transparent", color:tab===id?T.green:T.sub, padding:"9px 14px", fontSize:12, fontWeight:tab===id?700:500, cursor:"pointer", fontFamily:"'Outfit',sans-serif", transition:"all .15s" }}>{label}</button>
         ))}
-        <div style={{ marginLeft:"auto" }}>
+        <div style={{ marginLeft:"auto", flexShrink:0, paddingLeft:8 }}>
           <Btn small onClick={startScan} color={T.orange}>📷 QR Check-in</Btn>
         </div>
       </div>
@@ -1133,7 +706,7 @@ function SafetyModule({ checklists, setChecklists, incidents, setIncidents }) {
 
       <div style={{ display:"flex", gap:6, marginBottom:16, borderBottom:`1px solid ${T.border}`, paddingBottom:0 }}>
         {[["checklist","✅ Checklist Nội Bộ"],["incidents","🚨 Sự Cố & Vi Phạm"]].map(([id,label])=>(
-          <button key={id} onClick={()=>setTab(id)} style={{ background:"none", border:"none", borderBottom:tab===id?`2px solid ${T.green}`:"2px solid transparent", color:tab===id?T.green:T.sub, padding:"9px 16px", fontSize:12, fontWeight:tab===id?700:500, cursor:"pointer", fontFamily:"'Outfit',sans-serif" }}>{label}</button>
+          <button key={id} onClick={()=>setTab(id)} style={{ whiteSpace:"nowrap", flexShrink:0, background:"none", border:"none", borderBottom:tab===id?`2px solid ${T.green}`:"2px solid transparent", color:tab===id?T.green:T.sub, padding:"9px 16px", fontSize:12, fontWeight:tab===id?700:500, cursor:"pointer", fontFamily:"'Outfit',sans-serif" }}>{label}</button>
         ))}
       </div>
 
@@ -1227,148 +800,9 @@ function SafetyModule({ checklists, setChecklists, incidents, setIncidents }) {
 // ═══════════════════════════════════════════════════════════════
 // MODULE: WASTEWATER (compact)
 // ═══════════════════════════════════════════════════════════════
-function WastewaterModule() {
-  const [showForm, setShowForm] = useState(false);
-  const latest = WW_DATA[WW_DATA.length-1];
-  return (
-    <div className="anim-fade">
-      <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:16 }}>
-        <KPICard icon="🌊" label="Công suất HTXLNT" value="120" unit="m³/ngày" color={T.cyan} sub="Anoxic–MBBR–Aerotank"/>
-        <KPICard icon="⚗" label="COD T5/2026" value={latest.cod} unit="mg/L" color={latest.cod>60?T.amber:T.green} sub="Giới hạn: 75 mg/L"/>
-        <KPICard icon="🔬" label="NH₄⁺ T5/2026" value={latest.nh4} unit="mg/L" color={latest.nh4>4?T.amber:T.green} sub="Giới hạn: 5 mg/L"/>
-        <KPICard icon="📊" label="Tháng đạt QCVN" value="4/5" color={T.amber} sub="T5 cần theo dõi"/>
-      </div>
-      {latest.nh4>4 && <AlertBox level="warn" msg={`NH₄⁺ T5/2026 = ${latest.nh4} mg/L (${(latest.nh4/5*100).toFixed(0)}% giới hạn QCVN 40:2011/A ≤5) — Tăng liều PAC, kiểm tra thời gian lưu Aerotank`}/>}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:14 }}>
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"16px 16px 10px" }}>
-          <div style={{ fontSize:12, fontWeight:700, marginBottom:12 }}>COD & NH₄⁺ xu hướng (mg/L)</div>
-          <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={WW_DATA}>
-              <CartesianGrid strokeDasharray="3 3" stroke={T.border}/>
-              <XAxis dataKey="m" tick={{ fontSize:9, fill:T.dim }}/>
-              <YAxis tick={{ fontSize:9, fill:T.dim }} domain={[0,80]}/>
-              <Tooltip content={<ChartTip/>}/>
-              <ReferenceLine y={75} stroke={T.red} strokeDasharray="4 4" label={{ value:"COD max", position:"right", fontSize:8, fill:T.red }}/>
-              <ReferenceLine y={5} stroke={T.amber} strokeDasharray="4 4" label={{ value:"NH₄ max", position:"right", fontSize:8, fill:T.amber }}/>
-              <Line dataKey="cod" stroke={T.cyan} strokeWidth={2} dot={{ r:4, fill:T.cyan }} name="COD"/>
-              <Line dataKey="nh4" stroke={T.amber} strokeWidth={2} dot={{ r:4, fill:T.amber }} name="NH₄⁺"/>
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16, overflowX:"auto" }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12 }}>
-            <div style={{ fontSize:12, fontWeight:700 }}>Bảng kết quả quan trắc</div>
-            <Btn small onClick={()=>setShowForm(s=>!s)} color={T.cyan}>+ Nhập mới</Btn>
-          </div>
-          <table style={{ width:"100%", borderCollapse:"collapse", fontSize:11 }}>
-            <thead><tr>{["Kỳ","pH","BOD₅","COD","NH₄⁺","Kết quả"].map(h=><th key={h} style={{ textAlign:"left", padding:"5px 8px", color:T.dim, fontSize:9, textTransform:"uppercase", letterSpacing:".5px", borderBottom:`1px solid ${T.border}` }}>{h}</th>)}</tr></thead>
-            <tbody>
-              {WW_DATA.map((r,i)=>{
-                const ok = r.cod<=75&&r.nh4<=5&&r.bod5<=30;
-                const warn = !ok||(r.cod>60||r.nh4>4);
-                return (
-                  <tr key={i}>
-                    <td style={{ padding:"6px 8px", fontWeight:600, color:T.text }}>{r.m}/2026</td>
-                    <td style={{ padding:"6px 8px", color:T.sub }}>7.{i+1}</td>
-                    <td style={{ padding:"6px 8px", color:r.bod5>30?T.red:T.text }}>{r.bod5}</td>
-                    <td style={{ padding:"6px 8px", color:r.cod>75?T.red:r.cod>60?T.amber:T.text, fontWeight:r.cod>60?700:400 }}>{r.cod}</td>
-                    <td style={{ padding:"6px 8px", color:r.nh4>5?T.red:r.nh4>4?T.amber:T.text, fontWeight:r.nh4>4?700:400 }}>{r.nh4}</td>
-                    <td style={{ padding:"6px 8px" }}><Pill label={ok?"ĐẠT":warn?"CẢNH BÁO":"VI PHẠM"} color={ok?T.green:T.amber} size={9}/></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════════════════════
 // MODULE: GRI REPORT
 // ═══════════════════════════════════════════════════════════════
-function GRIModule() {
-  const [year, setYear] = useState(2026);
-  const [loading, setLoading] = useState(false);
-  const [report, setReport] = useState(null);
-  const [exporting, setExporting] = useState(false);
-  const [exported, setExported] = useState(false);
-
-  const generate = () => {
-    setLoading(true);
-    setTimeout(()=>{
-      const totalKwh = ENERGY_DATA.reduce((a,b)=>a+b.kwh,0);
-      const totalWater = ENERGY_DATA.reduce((a,b)=>a+b.water,0);
-      const s2 = totalKwh*0.4457/1000;
-      const s1do = ENERGY_DATA.reduce((a,b)=>a+b.kwh*0.00003,0);
-      const s1n2o = 0.033;
-      const ctnh = WASTE_DATA.reduce((a,b)=>a+b.ctnh,0);
-      const cn = WASTE_DATA.reduce((a,b)=>a+b.cn,0);
-      setReport({ totalKwh,totalWater,s2,s1do,s1n2o,total:s2+s1do+s1n2o,ctnh,cn });
-      setLoading(false);
-    }, 1300);
-  };
-
-  const fmt = (v,d=3) => v!=null?Number(v).toFixed(d):"—";
-
-  return (
-    <div className="anim-fade">
-      <AlertBox level="info" msg="GRI NPK: Scope 1 bắt buộc tính N₂O từ NH₃ (GWP=273, IPCC AR6) — đặc trưng ngành phân bón, khác hoàn toàn với semiconductor. Tích hợp tự động từ module Hóa chất & Năng lượng." compact/>
-      <div style={{ display:"flex", gap:10, alignItems:"flex-end", marginBottom:20 }}>
-        <div>
-          <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:6, textTransform:"uppercase", letterSpacing:".5px" }}>Năm báo cáo</div>
-          <input type="number" value={year} onChange={e=>setYear(+e.target.value)} style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:9, padding:"9px 13px", color:T.text, fontSize:13, width:100, outline:"none", fontFamily:"inherit" }}/>
-        </div>
-        <Btn onClick={generate} loading={loading} color={T.violet}>⚡ Tổng hợp GRI từ tất cả module</Btn>
-        {report && <Btn onClick={()=>{setExporting(true);setTimeout(()=>{setExporting(false);setExported(true);setTimeout(()=>setExported(false),3000);},1200);}} loading={exporting} color={T.green}>{exported?"✓ File đã tạo!":"⬇ Xuất .docx"}</Btn>}
-      </div>
-
-      {!report&&!loading&&(
-        <div style={{ textAlign:"center", padding:"60px", color:T.dim }}>
-          <div style={{ fontSize:60, marginBottom:16, opacity:.4 }}>📄</div>
-          <div style={{ fontSize:14, fontWeight:600 }}>Nhấn "Tổng hợp GRI" để tạo báo cáo</div>
-          <div style={{ fontSize:11, marginTop:6 }}>Dữ liệu từ 7 module: Hóa chất · Nước thải · Năng lượng · Chất thải · An toàn · Nhà thầu</div>
-        </div>
-      )}
-      {loading&&<div style={{ textAlign:"center", padding:40 }}><Spinner size={32} color={T.violet}/><div style={{ marginTop:14, color:T.sub }}>Đang tổng hợp từ 7 module...</div></div>}
-
-      {report&&(
-        <div className="anim-fade">
-          <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:16 }}>
-            <KPICard icon="🌫" label="Tổng CO₂e Scope 1+2" value={fmt(report.total,2)} unit="tCO₂e" color={T.violet}/>
-            <KPICard icon="⚡" label="Điện YTD" value={fmt(report.totalKwh/1000,1)} unit="MWh" color={T.amber}/>
-            <KPICard icon="☣" label="CTNH" value={fmt(report.ctnh,3)} unit="tấn" color={T.red}/>
-            <KPICard icon="🛡" label="Safety" value="96.1%" color={T.green}/>
-          </div>
-          {[
-            { code:"GRI 302-1", title:"Năng lượng tiêu thụ", color:T.amber, rows:[["Điện",`${fmt(report.totalKwh/1000,2)} MWh`,"EVN"],["Nước",`${fmt(report.totalWater,0)} m³`,"GRI 303-1"]] },
-            { code:"GRI 305-1&2", title:"Phát thải KNK (NPK-specific)", color:T.violet, rows:[["Scope 1 — NH₃→N₂O",`${fmt(report.s1n2o,6)} tCO₂e`,"GWP=273 IPCC AR6"],["Scope 1 — Dầu DO",`${fmt(report.s1do,4)} tCO₂e`,"2.556 kgCO₂/lít"],["Scope 2 — EVN",`${fmt(report.s2,4)} tCO₂e`,"HF VN 0.4457"],["TỔNG",`${fmt(report.total,4)} tCO₂e`,""]] },
-            { code:"GRI 306", title:"Chất thải", color:T.red, rows:[["CTNH",`${fmt(report.ctnh,3)} tấn`,"Chân Lý+Cao Gia Quý"],["CN",`${fmt(report.cn,2)} tấn`,"Tái chế/Chôn lấp"]] },
-            { code:"GRI 403-9", title:"An toàn & Nhà thầu", color:T.green, rows:[["Tuân thủ checklist","96.1%","Nội bộ+Nhà thầu"],["Tai nạn/Sự cố","2 (0 nghiêm trọng)","T1–T5/2026"]] },
-          ].map(g=>(
-            <div key={g.code} style={{ background:T.card, border:`1px solid ${g.color}33`, borderLeft:`4px solid ${g.color}`, borderRadius:12, padding:"14px 18px", marginBottom:10 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:10 }}>
-                <div><Mono c={T.dim} s={9}>{g.code}</Mono><div style={{ fontSize:13, fontWeight:700, color:T.text, marginTop:3 }}>{g.title}</div></div>
-                <Pill label="✓ Auto-generated" color={g.color} size={9}/>
-              </div>
-              <table style={{ width:"100%", borderCollapse:"collapse" }}>
-                <tbody>{g.rows.map(([l,v,n])=>(
-                  <tr key={l}>
-                    <td style={{ padding:"5px 0", fontSize:11, color:T.sub, width:"38%" }}>{l}</td>
-                    <td style={{ padding:"5px 10px", fontSize:15, fontWeight:800, color:g.color, textAlign:"right" }}>{v}</td>
-                    <td style={{ padding:"5px 0", fontSize:10, color:T.dim }}>{n}</td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ═══════════════════════════════════════════════════════════════
 // MAIN APP
 // ═══════════════════════════════════════════════════════════════
@@ -2726,90 +2160,6 @@ const NAV_GROUPS = [
 ];
 
 // Minimal stubs
-function EnergyModuleStub() {
-  const total = ENERGY_DATA.reduce((a,b)=>a+b.kwh,0);
-  return <div className="anim-fade">
-    <div style={{ display:"flex",gap:10,flexWrap:"wrap",marginBottom:16 }}>
-      <KPICard icon="⚡" label="Điện YTD" value={(total/1000).toFixed(0)} unit="MWh" color={T.amber} sub="GRI 302-1"/>
-      <KPICard icon="💧" label="Nước YTD" value={(ENERGY_DATA.reduce((a,b)=>a+b.water,0)/1000).toFixed(1)} unit="ngàn m³" color={T.cyan} sub="GRI 303-1"/>
-      <KPICard icon="🌫" label="Scope 2" value={(total*0.6766/1000).toFixed(2)} unit="tCO₂e" color={T.violet} sub="EF lưới 0,6766 (CV 327/BĐKH-PTCBT)"/>
-    </div>
-    <div style={{ background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:"16px 16px 10px" }}>
-      <div style={{ fontSize:12,fontWeight:700,marginBottom:12 }}>Điện (kWh) & NPK sản lượng (tấn)</div>
-      <ResponsiveContainer width="100%" height={200}>
-        <BarChart data={ENERGY_DATA}>
-          <CartesianGrid strokeDasharray="3 3" stroke={T.border}/>
-          <XAxis dataKey="m" tick={{ fontSize:9,fill:T.dim }}/>
-          <YAxis yAxisId="l" tick={{ fontSize:9,fill:T.dim }}/>
-          <YAxis yAxisId="r" orientation="right" tick={{ fontSize:9,fill:T.dim }}/>
-          <Tooltip content={<ChartTip/>}/>
-          <Bar yAxisId="l" dataKey="kwh" fill={T.amber} opacity={.8} radius={[4,4,0,0]} name="kWh"/>
-          <Bar yAxisId="r" dataKey="npk" fill={T.green} opacity={.7} radius={[4,4,0,0]} name="NPK tấn"/>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  </div>;
-}
-
-function ChemModuleStub() {
-  const CHEMS = [
-    {name:"NH₃",cas:"7664-41-7",stock:3400,min:1000,unit:"kg",ghs:"Toxic",loc:"Bồn NH3-1",cat:"Sản xuất NPK"},
-    {name:"H₂SO₄",cas:"7664-93-9",stock:1200,min:400,unit:"lít",ghs:"Corrosive",loc:"Bồn S1",cat:"Sản xuất NPK"},
-    {name:"NaOH",cas:"1310-73-2",stock:180,min:250,unit:"kg",ghs:"Corrosive",loc:"Kho B1",cat:"Xử lý nước"},
-    {name:"PAC",cas:"1327-41-9",stock:320,min:100,unit:"kg",ghs:"Irritant",loc:"Kho A2",cat:"Xử lý nước"},
-    {name:"Borax",cas:"1303-96-4",stock:850,min:200,unit:"kg",ghs:"Harmful",loc:"Kho A1",cat:"Phụ trợ"},
-    {name:"K₂Cr₂O₇",cas:"7778-50-9",stock:42,min:30,unit:"kg",ghs:"Toxic/CMR",loc:"Kho C1",cat:"Phân tích"},
-  ];
-  const GHS_C = {"Toxic":T.red,"Toxic/CMR":T.violet,"Corrosive":T.orange,"Harmful":T.amber,"Irritant":T.blue};
-  const low = CHEMS.filter(c=>c.stock<=c.min);
-  return <div className="anim-fade">
-    <div style={{ display:"flex",gap:10,flexWrap:"wrap",marginBottom:16 }}>
-      <KPICard icon="🧪" label="Hóa chất" value={CHEMS.length} color={T.green} sub="GHS · Decision 367/2026"/>
-      <KPICard icon="⚠" label="Dưới mức min" value={low.length} color={low.length?T.red:T.green} sub={low.map(c=>c.name).join(", ")||"Tất cả OK"}/>
-      <KPICard icon="🌍" label="Scope 1 NH₃→N₂O" value="0.033" unit="tCO₂e" color={T.violet} sub="GRI 305-1 · IPCC AR6"/>
-    </div>
-    {low.length>0&&<AlertBox level="err" msg={`Cần nhập ngay: ${low.map(c=>`${c.name} (còn ${c.stock}${c.unit}, min ${c.min})`).join(" · ")}`}/>}
-    <Table heads={["Hóa chất","CAS","Danh mục","GHS","Tồn kho","Vị trí"]} rows={CHEMS.map((c,i)=>(
-      <tr key={i} style={{ background:c.stock<=c.min?T.red+"08":"transparent" }}>
-        <TD><div style={{ fontWeight:700,color:T.text }}>{c.name}</div></TD>
-        <TD><Mono c={T.sub}>{c.cas}</Mono></TD>
-        <TD><Pill label={c.cat} color={T.blue} size={10}/></TD>
-        <TD><Pill label={c.ghs} color={GHS_C[c.ghs]||T.sub} size={10}/></TD>
-        <TD>
-          <div style={{ fontWeight:700,color:c.stock<=c.min?T.red:T.green }}>{c.stock.toLocaleString()} <span style={{ fontSize:10,color:T.sub }}>{c.unit}</span></div>
-          <ProgressBar val={c.stock} max={c.min*3.5} color={c.stock<=c.min?T.red:T.green} h={3}/>
-          <div style={{ fontSize:9,color:T.dim,marginTop:2 }}>Min: {c.min}</div>
-        </TD>
-        <TD style={{ color:T.sub,fontSize:11 }}>{c.loc}</TD>
-      </tr>
-    ))}/>
-  </div>;
-}
-
-function WasteModuleStub() {
-  const totals = { ctnh:WASTE_DATA.reduce((a,b)=>a+b.ctnh,0), cn:WASTE_DATA.reduce((a,b)=>a+b.cn,0), sh:WASTE_DATA.reduce((a,b)=>a+b.sh,0) };
-  return <div className="anim-fade">
-    <div style={{ display:"flex",gap:10,flexWrap:"wrap",marginBottom:16 }}>
-      <KPICard icon="☣" label="CTNH YTD" value={fmtN(totals.ctnh,3)} unit="tấn" color={T.red} sub="GRI 306-2 · TT 02/2022"/>
-      <KPICard icon="🗑" label="CN thường YTD" value={fmtN(totals.cn,1)} unit="tấn" color={T.amber} sub="GRI 306-3"/>
-      <KPICard icon="♻" label="Sinh hoạt" value={fmtN(totals.sh,1)} unit="tấn" color={T.sub} sub="Phân loại tại nguồn"/>
-    </div>
-    <div style={{ background:T.card,border:`1px solid ${T.border}`,borderRadius:14,padding:"16px 16px 10px" }}>
-      <div style={{ fontSize:12,fontWeight:700,marginBottom:12 }}>CTNH theo tháng (tấn)</div>
-      <ResponsiveContainer width="100%" height={180}>
-        <BarChart data={WASTE_DATA}>
-          <CartesianGrid strokeDasharray="3 3" stroke={T.border}/>
-          <XAxis dataKey="m" tick={{ fontSize:9,fill:T.dim }}/>
-          <YAxis tick={{ fontSize:9,fill:T.dim }}/>
-          <Tooltip content={<ChartTip/>}/>
-          <Bar dataKey="ctnh" fill={T.red} opacity={.8} radius={[4,4,0,0]} name="CTNH (tấn)"/>
-          <Bar dataKey="cn" fill={T.amber} opacity={.7} radius={[4,4,0,0]} name="CN thường (tấn)"/>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  </div>;
-}
-
 export default function App() {
   return <AuthProvider><AuthGate><AppInner/></AuthGate></AuthProvider>;
 }
@@ -2831,10 +2181,11 @@ function AppInner() {
   const isMobile = useIsMobile();
   const [drawer, setDrawer] = useState(false);
   const [active, setActive] = useState("dashboard");
-  const [contractors, setContractors] = useState(initContractors);
-  const [incidents, setIncidents] = useState(initIncidents);
-  const [checklists, setChecklists] = useState(initChecklists);
-  const [ptw, setPTW] = useState(initPTW);
+  const empty = isEmptyStart();
+  const [contractors, setContractors] = usePersisted("hse-ops-contractors-v1", () => (empty ? [] : initContractors));
+  const [incidents, setIncidents] = usePersisted("hse-ops-incidents-v1", () => (empty ? [] : initIncidents));
+  const [checklists, setChecklists] = usePersisted("hse-ops-checklists-v1", () => (empty ? [] : initChecklists));
+  const [ptw, setPTW] = usePersisted("hse-ops-ptw-v1", () => (empty ? [] : initPTW));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sc = isMobile ? false : sidebarCollapsed;
   useEffect(() => { setDrawer(false); }, [active, isMobile]);
@@ -2849,7 +2200,7 @@ function AppInner() {
   const renderRaw = () => {
     switch(active) {
       case "dashboard":   return <DashboardModule contractors={contractors} incidents={incidents} checklists={checklists} ptw={ptw} setActive={setActive}/>;
-      case "chemicals":   return <ChemModuleStub/>;
+      case "chemicals":   return <ChemModule/>;
       case "wastewater":  return <WastewaterModule/>;
       case "dispersion":  return <DispersionModule/>;
       case "gpmt01":      return <GpmtModule/>;
@@ -2873,9 +2224,10 @@ function AppInner() {
       case "training":    return <TrainingModule/>;
       case "facility":    return <FacilityModule/>;
       case "isoforms":    return <IsoFormsModule/>;
-      case "energy":      return <EnergyModuleStub/>;
-      case "waste":       return <WasteModuleStub/>;
-      case "gri":         return <GRIModule/>;
+      case "energy":      return <EnergyModule/>;
+      case "waste":       return <WasteModule/>;
+      case "gri":         return <GRIModule incidents={incidents} checklists={checklists}/>;
+      case "backup":      return <BackupModule/>;
       case "contractors": return <ContractorModule contractors={contractors} setContractors={setContractors} ptw={ptw} setPTW={setPTW}/>;
       case "safety":      return <SafetyModule checklists={checklists} setChecklists={setChecklists} incidents={incidents} setIncidents={setIncidents}/>;
       case "incidents":   return <SafetyModule checklists={checklists} setChecklists={setChecklists} incidents={incidents} setIncidents={setIncidents}/>;
@@ -2886,6 +2238,7 @@ function AppInner() {
   const render = () => <PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate>;
 
   const navGroups = [...NAV_GROUPS, { group:"👤 Tài Khoản", items:[
+    { id:"backup", icon:"💾", label:"Sao lưu dữ liệu" },
     { id:"wallet", icon:"💳", label:"Ví Credit & Nạp Tiền" },
     { id:"induction", icon:"🦺", label:"Huấn Luyện Vào Nhà Máy (15 phút)" },
     ...(auth.me?.is_admin ? [{ id:"admin", icon:"🛠", label:"Quản Trị" }] : []),
@@ -2988,7 +2341,7 @@ function AppInner() {
         <header style={{ background:T.surface, borderBottom:`1px solid ${T.border}`, padding:isMobile?"calc(env(safe-area-inset-top) + 8px) 12px 8px":"13px 26px", display:"flex", alignItems:"center", gap:isMobile?8:14, flexShrink:0 }}>
           {isMobile && <button aria-label="Mở menu" onClick={()=>setDrawer(true)} style={{ width:44, height:44, flexShrink:0, background:T.ghost, border:`1px solid ${T.border}`, borderRadius:10, color:T.text, fontSize:20, cursor:"pointer" }}>☰</button>}
           <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}><Syne s={isMobile?14:15}>{curNav?.icon} {curNav?.label}</Syne></div>
+            <div style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}><Syne s={isMobile?14:15}>{curNav?.icon} {curNav?.label}</Syne>{demoMode() && <span style={{ marginLeft:8, fontSize:9, fontWeight:800, color:"#04120d", background:T.amber, borderRadius:6, padding:"2px 6px", verticalAlign:"middle" }}>DEMO</span>}</div>
             <div style={{ fontSize:10, color:T.sub, marginTop:2, fontFamily:"'DM Mono',monospace", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
               {isMobile ? "Bình Điền · Long An" : "Nhà máy Phân bón Bình Điền · Long An"} · {new Date().toLocaleDateString("vi-VN")}
             </div>

@@ -11,6 +11,13 @@ export const FUELS: Record<string, FuelDef> = {
   doVeh: { name: "Dầu DO — xe nội bộ, xe nâng, xe tải", unit: "lít", ncv: 43, density: 0.85, co2: 74100, ch4: 3.9, n2o: 3.9 },
   gasoline: { name: "Xăng — xe con", unit: "lít", ncv: 44.3, density: 0.74, co2: 69300, ch4: 33, n2o: 3.2 },
 };
+/** Hệ số lưới điện theo công văn Bộ công bố cho từng năm (tCO₂/MWh). Năm chưa có công văn: dùng năm gần nhất và đánh dấu chưa xác nhận. */
+export const EF_GRID_BY_YEAR: Record<number, { value: number; source: string }> = { 2023: { value: 0.6766, source: "CV 327/BĐKH-PTCBT" }, 2024: { value: 0.6592, source: "CV 1726/BĐKH-PTCBT" } };
+export function efGridFor(year: number) {
+  const k = EF_GRID_BY_YEAR[year]; if (k) return { ...k, year, confirmed: true };
+  const last = Math.max(...Object.keys(EF_GRID_BY_YEAR).map(Number));
+  return { ...EF_GRID_BY_YEAR[last], year: last, confirmed: false };
+}
 export const EF_GRID_2023 = 0.6766; // tấn CO₂/MWh — công văn 327/BĐKH-PTCBT (dùng trong báo cáo)
 
 export interface FuelEm { tj: number; co2: number; ch4: number; n2o: number; co2e: number }

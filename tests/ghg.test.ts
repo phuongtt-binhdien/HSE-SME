@@ -34,3 +34,20 @@ test("tái tạo kết quả báo cáo kiểm kê năm 2024 từ số liệu ho�
 });
 test("nước thải theo số người (cách tính 2024): 600 người → CH₄ 0,0196 t, N₂O 0,0074 t", () => { const w = wastewaterPopulation({ people: 600, days: 345 }); near(w.ch4, 0.0196, 0.001, "CH4"); near(w.n2o, 0.0074, 0.0006, "N2O"); });
 test("hệ số lưới 2024 0,6592 so với 0,6766: chênh 164,5 tCO₂e trên 9.455,8 MWh", () => { near(electricityEmission(9455800, 0.6766) - electricityEmission(9455800, 0.6592), 164.5, 0.1, "chênh"); });
+
+import { efGridFor } from "../src/lib/ghg.ts";
+import { upcoming } from "../src/data/deadlines.ts";
+test("hệ số lưới theo năm; năm chưa có công văn dùng năm gần nhất và đánh dấu", () => {
+  assert.deepEqual([efGridFor(2023).value, efGridFor(2023).confirmed], [0.6766, true]);
+  assert.deepEqual([efGridFor(2024).value, efGridFor(2024).confirmed], [0.6592, true]);
+  const e = efGridFor(2026); assert.equal(e.value, 0.6592); assert.equal(e.confirmed, false); assert.equal(e.year, 2024);
+});
+test("hạn sắp tới: sắp xếp, mở hạn hằng năm, báo quá hạn gần đây, bỏ hạn cũ", () => {
+  const u = upcoming(new Date("2026-12-06T00:00:00Z"), [{ id: "c1", label: "Quan trắc Q4", date: "2026-12-20" }, { id: "c2", label: "Quá cũ", date: "2026-01-01" }], 10);
+  assert.deepEqual(u.map(x => x.id), ["c1", "iso14001", "bcbvmt-2027", "knk", "gpmt"].sort((a, b) => ["c1", "iso14001", "bcbvmt-2027", "knk", "gpmt"].indexOf(a) - ["c1", "iso14001", "bcbvmt-2027", "knk", "gpmt"].indexOf(b)));
+  assert.equal(u[0].daysLeft, 14); assert.equal(u[1].daysLeft, 18);          // 20/12 và 24/12
+  assert.equal(u.find(x => x.id === "bcbvmt-2027")!.date, "2027-01-15");
+  const o = upcoming(new Date("2027-01-20T00:00:00Z"), [], 10); assert.equal(o.find(x => x.id === "bcbvmt-2027")!.daysLeft, -5);   // 15/01/2027 vừa quá hạn 5 ngày
+  assert.equal(o[0].id, "iso14001"); assert.equal(o[0].daysLeft, -27);  // ISO quá hạn 27 ngày vẫn còn trong cửa sổ 30 ngày
+  assert.ok(!u.some(x => x.id === "c2"));
+});
