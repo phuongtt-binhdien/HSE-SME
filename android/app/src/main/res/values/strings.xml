@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HSE Bình Điền</string>
+    <string name="title_activity_main">HSE Bình Điền</string>
+    <string name="package_name">vn.binhdien.hse</string>
+    <string name="custom_url_scheme">vn.binhdien.hse</string>
+</resources>
