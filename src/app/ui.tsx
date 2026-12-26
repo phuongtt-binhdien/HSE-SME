@@ -23,8 +23,8 @@ export const T = {
   orange: "#ff7043",
   // Text
   text:   "#dde8f5",
-  sub:    "#7a9ab8",
-  dim:    "#3a5068",
+  sub:    "#93afc9",
+  dim:    "#6f8ba6",
   ghost:  "#1a2535",
 };
 
@@ -128,7 +128,7 @@ export function StatusChip({ status }: any) {
   const m = {
     inside:   { label:"● Trong NM",   color:T.green },
     outside:  { label:"○ Đã ra ngoài",color:T.dim },
-    pending:  { label:"◈ Chờ induction",color:T.amber },
+    pending:  { label:"◈ Chưa được vào",color:T.amber },
     active:   { label:"● Còn hiệu lực",color:T.green },
     closed:   { label:"○ Đã đóng",    color:T.dim },
     open:     { label:"● Đang mở",    color:T.red },
@@ -145,7 +145,7 @@ export function SevPill({ sev }: any) {
 }
 
 export function TypePill({ type }: any) {
-  const m = { near_miss:{c:T.amber,l:"Near Miss"}, violation:{c:T.orange,l:"Vi phạm"}, injury:{c:T.red,l:"Chấn thương"}, spill:{c:T.violet,l:"Tràn HHC"} };
+  const m = { near_miss:{c:T.amber,l:"Cận nguy"}, violation:{c:T.orange,l:"Vi phạm"}, injury:{c:T.red,l:"Chấn thương"}, spill:{c:T.violet,l:"Tràn đổ"}, fire:{c:T.red,l:"Cháy, nổ"}, security:{c:T.blue,l:"An ninh"}, other:{c:T.sub,l:"Khác"} };
   const s = m[type]||m.near_miss;
   return <Pill label={s.l} color={s.c} />;
 }
@@ -202,7 +202,7 @@ export function Select({ label, options, ...props }: any) {
 export function Btn({ children, onClick, color=T.green, loading, small, outline, full, disabled, variant="solid" }: any) {
   const s = {
     background: outline||variant==="ghost" ? "transparent" : (loading||disabled ? T.ghost : color),
-    color: outline||variant==="ghost" ? color : "#fff",
+    color: outline||variant==="ghost" ? color : loading||disabled ? T.sub : color===T.red ? "#fff" : "#04120d",
     border: outline||variant==="ghost" ? `1.5px solid ${color}44` : "none",
     borderRadius: small ? 9 : 12,
     padding: small ? "7px 14px" : "11px 20px",

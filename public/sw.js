@@ -1,5 +1,5 @@
 // Service worker: chạy ngoại tuyến cho vỏ ứng dụng. Chỉ xử lý yêu cầu cùng nguồn; không đụng tới Supabase hay API ngoài.
-const V = "hse-v2";
+const V = "hse-v3";
 const PAGES = V + "-pages", STATIC = V + "-static";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(PAGES).then(c => c.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.png"])).then(() => self.skipWaiting()));

@@ -9,6 +9,12 @@ let installed = false;
 export const demoMode = () => isDemo();
 export const isEmptyStart = () => { try { return !isDemo() || new URLSearchParams(location.search).get("empty") === "1"; } catch { return true; } };
 
+const subs = new Set<(k: string) => void>();
+/** Báo khi giao diện đổi giá trị một khóa của dữ liệu thật (dùng cho đồng bộ). */
+export const onStore = (f: (k: string) => void) => { subs.add(f); return () => { subs.delete(f); }; };
+/** Ghi/đọc thẳng localStorage, không qua tiền tố demo và không báo onStore. */
+export const rawStorage = (): { get(k: string): string | null; set(k: string, v: string): void; remove(k: string): void } => (window as any).__hseRawStorage ?? { get: (k: string) => localStorage.getItem(k), set: (k: string, v: string) => localStorage.setItem(k, v), remove: (k: string) => localStorage.removeItem(k) };
+
 export function installStorageNamespace() {
   if (installed || typeof window === "undefined" || typeof Storage === "undefined") return;
   installed = true;
@@ -16,7 +22,7 @@ export function installStorageNamespace() {
   const ls = window.localStorage;
   const map = (self: Storage, k: string) => (self === ls && isDemo() && HSE.test(k) ? DEMO_PREFIX + k : k);
   P.getItem = function (this: Storage, k: string) { return g.call(this, map(this, k)); };
-  P.setItem = function (this: Storage, k: string, v: string) { return s.call(this, map(this, k), v); };
+  P.setItem = function (this: Storage, k: string, v: string) { const watch = this === ls && subs.size > 0 && HSE.test(k) && !isDemo(), old = watch ? g.call(this, k) : null; s.call(this, map(this, k), v); if (watch && old !== v) for (const f of subs) f(k); };
   P.removeItem = function (this: Storage, k: string) { return r.call(this, map(this, k)); };
   (window as any).__hseRawStorage = { get: (k: string) => g.call(ls, k), set: (k: string, v: string) => s.call(ls, k, v), remove: (k: string) => r.call(ls, k) };
 }

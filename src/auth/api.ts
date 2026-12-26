@@ -4,7 +4,7 @@
 import { BACKEND, useLocalBackend, fastInduction, isDemo } from "./config.ts";
 import { isNative, authRedirect, parseAuthLink } from "../lib/native.ts";
 
-export interface Me { user_id: string; email: string; profile: { full_name: string; phone: string; company: string } | null; balance: number; is_admin: boolean; passes: { service_key: string; expires_at: string }[]; induction: { passed_at: string; expires_at: string; score: number; total: number } | null }
+export interface Me { user_id: string; email: string; profile: { full_name: string; phone: string; company: string } | null; balance: number; is_admin: boolean; role?: string | null; passes: { service_key: string; expires_at: string }[]; induction: { passed_at: string; expires_at: string; score: number; total: number } | null }
 export interface Pkg { vnd: number; credits: number }
 export interface Service { key: string; title: string; price: number; pass_hours: number; needs_induction: boolean; active: boolean; sort: number }
 export interface Topup { id: number; user_id: string; vnd: number; credits: number; memo: string; status: string; created_at: string; email?: string }
@@ -13,8 +13,11 @@ export interface Question { id: number; section: string; prompt: string; options
 export interface AdminUser { user_id: string; email: string; full_name: string; phone: string; company: string; balance: number; created_at: string; induction_until: string | null; is_admin: boolean }
 export interface CodeRow { code: string; credits: number; note: string; created_at: string; expires_at: string | null; used_by: string | null; used_at: string | null }
 
+export interface Member { user_id: string; email: string; full_name: string; phone: string; company: string; role: string | null; dept: string; active: boolean }
 export interface Api {
   mode: "supabase" | "local";
+  /** Gọi hàm máy chủ cho sổ ghi hiện trường (chỉ bản chính thức). */
+  rpc?(fn: string, args?: any): Promise<any>;
   getUser(): Promise<{ id: string; email: string; meta: any } | null>;
   onAuth(cb: () => void): () => void;
   signUp(email: string, password: string, meta: { full_name: string; phone: string; company: string }): Promise<{ needsConfirm: boolean }>;
@@ -39,6 +42,7 @@ export interface Api {
   inductionStart(): Promise<{ attempt_id: number; started_at: string; now: string; required_seconds: number }>;
   inductionSubmit(attempt: number, answers: Record<number, number>): Promise<{ passed: boolean; score: number; total: number; seconds: number; wrong: number[]; pass_pct: number }>;
   admin: {
+    members(): Promise<Member[]>; setMember(user: string, role: string, dept: string): Promise<void>;
     pendingTopups(): Promise<Topup[]>; decide(id: number, approve: boolean): Promise<void>; users(search: string): Promise<AdminUser[]>;
     adjust(user: string, delta: number, reason: string): Promise<void>; createCodes(n: number, credits: number, note: string, days: number | null): Promise<string[]>; codes(): Promise<CodeRow[]>;
     updateService(key: string, patch: Partial<Service>): Promise<void>; updateSetting(key: string, value: any): Promise<void>;
@@ -76,9 +80,10 @@ async function makeSupabase(): Promise<Api> {
   const q = async (p: any) => { const { data, error } = await p; if (error) throw error; return data; };
   const emailOf = async (rows: any[]) => rows; // email chỉ có ở hse_admin_users; danh sách duyệt nạp tiền hiển thị theo user_id rút gọn
   return {
-    mode: "supabase",
+    mode: "supabase", rpc,
     async getUser() { const { data } = await sb.auth.getSession(); const u = data.session?.user; return u ? { id: u.id, email: u.email || "", meta: u.user_metadata || {} } : null; },
-    onAuth(cb) { const { data } = sb.auth.onAuthStateChange(() => cb()); return () => data.subscription.unsubscribe(); },
+    // Không trả promise và không gọi Supabase ngay trong callback: thư viện chờ callback xong nên sẽ khóa chéo với getSession().
+    onAuth(cb) { const { data } = sb.auth.onAuthStateChange(() => { setTimeout(cb, 0); }); return () => data.subscription.unsubscribe(); },
     async signUp(email, password, meta) {
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: meta, emailRedirectTo: appUrl() } });
       if (error) throw error; return { needsConfirm: !data.session };
@@ -86,7 +91,7 @@ async function makeSupabase(): Promise<Api> {
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
     async signOut() { await sb.auth.signOut(); },
     async resetPassword(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appUrl() }); if (error) throw error; },
-    onRecovery(cb) { const { data } = sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") cb(); }); return () => data.subscription.unsubscribe(); },
+    onRecovery(cb) { const { data } = sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") setTimeout(cb, 0); }); return () => data.subscription.unsubscribe(); },
     async handleDeepLink(url) {
       const t = parseAuthLink(url); if (!t) return false;
       if (t.access_token && t.refresh_token) { const { error } = await sb.auth.setSession({ access_token: t.access_token, refresh_token: t.refresh_token }); if (error) throw error; return true; }
@@ -110,6 +115,8 @@ async function makeSupabase(): Promise<Api> {
     inductionStart: () => rpc("hse_induction_start"),
     inductionSubmit: (attempt, answers) => rpc("hse_induction_submit", { p_attempt: attempt, p_answers: answers }),
     admin: {
+      members: () => rpc("hse_admin_members"),
+      setMember: async (user, role, dept) => { await rpc("hse_admin_set_member", { p_user: user, p_role: role, p_dept: dept }); },
       pendingTopups: () => q(sb.from("hse_topups").select("*").eq("status", "pending").order("created_at")).then(emailOf),
       decide: async (id, approve) => { await rpc("hse_admin_decide_topup", { p_id: id, p_approve: approve }); },
       users: search => rpc("hse_admin_users", { p_search: search || "" }),
@@ -175,6 +182,8 @@ async function makeLocal(): Promise<Api> {
       const wrong = SEED_Q.filter(x => answers[x.id] !== key[x.id]).map(x => x.id); const score = SEED_Q.length - wrong.length; const passed = score * 100 / SEED_Q.length >= db.settings.induction_pass_pct; a.finished_at = iso(now());
       if (passed) db.inductions[u.id] = { passed_at: iso(now()), expires_at: iso(new Date(Date.now() + db.settings.induction_valid_days * 86400e3)), score, total: SEED_Q.length }; save(); return { passed, score, total: SEED_Q.length, seconds: secs, wrong, pass_pct: db.settings.induction_pass_pct }; },
     admin: {
+      async members() { adminOnly(); return db.users.map((u: any) => ({ user_id: u.id, email: u.email, full_name: u.profile?.full_name || "", phone: u.profile?.phone || "", company: u.profile?.company || "", role: u.role ?? null, dept: u.dept || "", active: !!u.role })); },
+      async setMember(user, role, dept) { adminOnly(); const u = db.users.find((x: any) => x.id === user); if (u) { u.role = role || null; u.dept = dept; } save(); },
       async pendingTopups() { adminOnly(); return db.topups.filter((t: any) => t.status === "pending"); },
       async decide(id, approve) { adminOnly(); const t = db.topups.find((x: any) => x.id === id); if (!t) throw new Error("NOT_FOUND"); if (t.status !== "pending") throw new Error("ALREADY_DECIDED"); if (approve) apply(t.user_id, t.credits, `Nạp tiền ${t.vnd}đ`, t.memo); t.status = approve ? "approved" : "rejected"; save(); },
       async users() { adminOnly(); return db.users.map((u: any) => ({ user_id: u.id, email: u.email, full_name: u.profile?.full_name || "", phone: u.profile?.phone || "", company: u.profile?.company || "", balance: db.wallets[u.id] || 0, created_at: "", induction_until: db.inductions[u.id]?.expires_at || null, is_admin: isAdmin(u) })); },

@@ -38,8 +38,8 @@ export function DashboardModule({ contractors, incidents, checklists, ptw, setAc
   const addDeadline = () => { if (nd.label.trim().length < 3 || !/^\d{4}-\d{2}-\d{2}$/.test(nd.date)) return alert("Nhập nội dung và ngày hạn."); setCustom(c => [...c, { id: "c" + Date.now(), label: nd.label.trim(), date: nd.date }]); setNd({ label: "", date: "" }); };
   return (
     <div className="anim-fade">
-      {pending > 0 && <AlertBox level="warn" msg={`${pending} nhà thầu chờ Induction HSE — chưa được phép vào khu vực sản xuất`} />}
-      {openInc > 0 && <AlertBox level="err" msg={`${openInc} sự cố đang mở cần điều tra và đóng trong 48h`} />}
+      {pending > 0 && <AlertBox level="warn" msg={`${pending} người của nhà thầu chưa huấn luyện hoặc hết hiệu lực, chưa được vào`} />}
+      {openInc > 0 && <AlertBox level="err" msg={`${openInc} sự cố đang mở chưa đóng`} />}
       {pendingCL > 0 && <AlertBox level="warn" msg={`${pendingCL} checklist chưa hoàn thành`} />}
       {ups.filter(u => u.daysLeft < 0).map(u => <AlertBox key={u.id} level="err" msg={`Quá hạn ${-u.daysLeft} ngày: ${u.label} (${u.date.split("-").reverse().join("/")})`} compact />)}
       {ups.filter(u => u.daysLeft >= 0 && u.daysLeft <= 60).map(u => <AlertBox key={u.id} level={u.daysLeft <= 14 ? "warn" : "info"} msg={`Còn ${u.daysLeft} ngày: ${u.label} (${u.date.split("-").reverse().join("/")})`} compact />)}
@@ -56,8 +56,8 @@ export function DashboardModule({ contractors, incidents, checklists, ptw, setAc
       <div style={{ marginBottom: 16 }}>
         <div style={{ fontSize: 10, fontWeight: 700, color: T.dim, textTransform: "uppercase", letterSpacing: ".7px", marginBottom: 10 }}>🛡 An toàn & kiểm soát (số nhập trong ứng dụng)</div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <KPICard icon="👷" label="Nhà thầu trong NM" value={inside} color={T.green} sub={`${pending} chờ induction`} onClick={() => setActive("contractors")} />
-          <KPICard icon="📋" label="PTW đang hoạt động" value={activePTW} color={T.blue} sub="Permit to Work" onClick={() => setActive("contractors")} />
+          <KPICard icon="👷" label="Nhà thầu trong NM" value={inside} color={T.green} sub={`${pending} chưa huấn luyện`} onClick={() => setActive("contractors")} />
+          <KPICard icon="📋" label="Giấy phép đang hiệu lực" value={activePTW} color={T.blue} sub="Đã được duyệt" onClick={() => setActive("ptw")} />
           <KPICard icon="✅" label="Tuân thủ checklist" value={safetyPct == null ? "—" : `${f(safetyPct, 1)}%`} color={safetyPct == null ? T.sub : safetyPct >= 90 ? T.green : T.amber} sub={safetyPct == null ? "Chưa có checklist hoàn thành" : `${done.length} checklist đã xong`} onClick={() => setActive("safety")} />
           <KPICard icon="🚨" label="Sự cố đang mở" value={openInc} color={openInc > 0 ? T.red : T.green} sub={`${incidents.length} sự cố đã ghi`} onClick={() => setActive("incidents")} />
         </div>
@@ -310,7 +310,7 @@ export function BackupModule() {
   };
   return (
     <div className="anim-fade" style={{ display: "grid", gap: 14 }}>
-      <AlertBox level="warn" msg="Dữ liệu nhập trong ứng dụng chỉ lưu trên trình duyệt/thiết bị này. Đổi máy, xóa bộ nhớ hoặc gỡ ứng dụng là mất. Hãy sao lưu định kỳ; khi dùng nhiều thiết bị, dùng đồng bộ máy chủ (tab Nhập Liệu · IoT)." />
+      <AlertBox level="warn" msg="Tệp này gồm số liệu nhập ở các tab báo cáo (Nhập liệu, khí nhà kính, phí, EPR, hóa chất, hạn…). Sổ hiện trường (sự cố, kiểm tra, giấy phép, cổng, PCCC, nhật ký ca) nằm trên máy chủ: xuất CSV ở từng sổ." />
       <div style={card}>
         <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Sao lưu dữ liệu — chế độ {demo ? "DEMO" : "dữ liệu thật"}</div>
         <div style={{ fontSize: 12, color: T.sub, marginBottom: 10 }}>{keys.length} mục · khoảng {f(size / 1024, 1)} KB. Không gồm phiên đăng nhập.</div>

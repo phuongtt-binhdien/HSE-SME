@@ -9,7 +9,7 @@ import { Card, Btn, Msg, C, fmtDate } from "./ui.tsx";
 export function PaidGate({ id, setActive, children }: any) {
   const a = useAuth(); const s = a.service(id); const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState("");
   if (!s) return children;                                   // tab miễn phí
-  if (a.hasPass(id)) return children;
+  if (a.hasPass(id) || a.me?.role) return children;           // nhân viên nhà máy đã được cấp vai trò: không tính credit
   const need = s.needs_induction && !a.me?.induction;
   const short = a.me.balance < s.price;
   const unlock = async () => { setBusy(true); setErr(""); try { const r = await a.api.unlock(id); setOk(r.charged ? `Đã mở khóa đến ${fmtDate(r.expires_at)}` : "Đã có quyền truy cập"); await a.refreshMe(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); } };

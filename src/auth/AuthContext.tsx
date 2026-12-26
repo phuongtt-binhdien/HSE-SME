@@ -7,6 +7,10 @@ import { AuthStyle, C, Btn, Msg, Card } from "./ui.tsx";
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
+// Bản lưu hồ sơ của tài khoản gần nhất: mở được ứng dụng ở nơi mất sóng. Quyền thật vẫn do máy chủ kiểm tra khi gửi dữ liệu.
+const CACHE = "hse-auth-cache";
+const readCache = uid => { try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); return c?.me?.user_id === uid ? c : null; } catch { return null; } };
+const NET = /fetch|network|quá chậm|timeout|Load failed/i;
 export function AuthProvider({ children }: any) {
   const [st, setSt] = useState({ loading: true, user: null, me: null, catalog: null, backendError: false, recovery: false });
   const apiRef = useRef(null);
@@ -15,8 +19,13 @@ export function AuthProvider({ children }: any) {
     try {
       const api = (apiRef.current ??= await withTimeout(getApi(), 12000)); const u = await withTimeout(api.getUser(), 12000);
       if (!u) { setSt(s => ({ ...s, loading: false, user: null, me: null })); return; }
-      const me = await withTimeout(api.ensureProfile({ full_name: u.meta?.full_name, phone: u.meta?.phone, company: u.meta?.company }), 12000);
-      const catalog = await withTimeout(api.catalog(), 12000);
+      const cached = api.mode === "supabase" ? readCache(u.id) : null;
+      if (cached) setSt(s => (s.me?.user_id === u.id ? s : { ...s, loading: false, user: u, me: cached.me, catalog: cached.catalog, backendError: false }));
+      let me, catalog;
+      try { me = await withTimeout(api.ensureProfile({ full_name: u.meta?.full_name, phone: u.meta?.phone, company: u.meta?.company }), 12000);
+        catalog = await withTimeout(api.catalog(), 12000);
+      } catch (e) { if (cached && NET.test(String(e?.message || e))) return; throw e; }
+      if (api.mode === "supabase") try { localStorage.setItem(CACHE, JSON.stringify({ me, catalog })); } catch {}
       setSt(s => ({ loading: false, user: u, me, catalog, backendError: false, recovery: s.recovery }));
     } catch (e) { const t = errText(e); setSt(s => ({ ...s, loading: false, backendError: t === "BACKEND_NOT_READY" ? true : t, user: s.user })); }
   }, []);
@@ -105,6 +114,6 @@ function LoginScreen() {
         {mode === "reset" && <button type="button" onClick={() => setMode("in")} style={{ background: "none", border: "none", color: C.blue, cursor: "pointer", fontSize: 12 }}>← Quay lại đăng nhập</button>}
       </form>
     </Card>
-    <div style={{ color: C.dim, fontSize: 11, textAlign: "center", marginTop: 12, lineHeight: 1.6 }}>Các tab dữ liệu nội bộ miễn phí sau khi đăng nhập; mô phỏng, mô hình Gauss và biểu mẫu dùng credit.{a.api?.mode === "local" && <><br /><b style={{ color: C.amber }}>Chế độ thử (lưu trên trình duyệt) — không dùng thu tiền thật.</b></>}</div>
+    <div style={{ color: C.dim, fontSize: 11, textAlign: "center", marginTop: 12, lineHeight: 1.6 }}>Nhân viên nhà máy: sau khi đăng ký, chờ quản trị cấp vai trò để dùng sổ ghi. Khách và nhà thầu: làm huấn luyện 15 phút sau khi đăng nhập.{a.api?.mode === "local" && <><br /><b style={{ color: C.amber }}>Chế độ thử (lưu trên trình duyệt) — không dùng thu tiền thật.</b></>}</div>
   </Screen>;
 }

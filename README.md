@@ -66,6 +66,14 @@ src/app/
 ```
 
 
+## Theo dõi hiện trường tại nhà máy
+
+Sổ ghi dùng chung: sự cố, việc khắc phục, kiểm tra hiện trường, giấy phép làm việc, hồ sơ nhà thầu, ra vào cổng, tuần tra, thiết bị PCCC, diễn tập, nhật ký ca. Ghi được khi mất mạng. Cách đưa vào dùng: [`docs/trien-khai-nha-may.md`](docs/trien-khai-nha-may.md).
+
+- `supabase/migrations/20261226000000_hse_field_ops.sql`: bảng, vai trò, hàm ghi/đọc (trình duyệt không chạm bảng trực tiếp), nhật ký thay đổi.
+- `src/lib/fieldStore.ts` (hàng chờ, đồng bộ, xung đột), `src/lib/docSync.ts` (số liệu các tab báo cáo), `src/data/field.ts` (trường nhập, bảng kiểm tra, quy tắc đến hạn), `src/field/` (giao diện).
+- Kiểm thử: `tests/fieldOps.test.ts`, `tests/fieldRules.test.ts`, `tests/e2e/live.mjs` (nhiều người trên nhiều máy, chạy đúng migration).
+
 ## Tài khoản người dùng, ví credit và huấn luyện vào nhà máy
 
 App yêu cầu đăng nhập (Supabase Auth: email + mật khẩu). Sau đăng nhập, các tab dữ liệu nội bộ (hồ sơ nhà máy, hóa chất, nước thải, năng lượng, chất thải, nhà thầu, an toàn, huấn luyện ATVSLĐ) miễn phí; **mô phỏng 3D, mô phỏng nước thải, các mô hình Gauss (lan truyền, GPMT 01, nguồn thấp), biểu mẫu ISO 14001 và báo cáo GRI** mở khóa theo phiên (mặc định 24 giờ) bằng credit. 1 credit = 1.000đ; gói nạp 100k→100, 200k→220 (+10 %), 300k→345 (+15 %), 400k→480 (+20 %), 500k→625 (+25 %). Giá từng dịch vụ chỉnh trong tab **Quản Trị**.

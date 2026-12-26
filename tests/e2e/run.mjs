@@ -70,6 +70,7 @@ console.log("\n== Tách demo, lưu bền, sao lưu, ngoại tuyến");
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, acceptDownloads: true });
   const p = await ctx.newPage(); p.on("dialog", d => d.accept());
   await p.goto(`${BASE}/?demo=1&empty=1`); await p.waitForTimeout(1500);
+  await p.click('aside nav button:has-text("Dashboard")'); await p.waitForTimeout(400);
   await p.fill('input[aria-label="Nội dung hạn"]', "Hạn thử nghiệm"); await p.fill('input[aria-label="Ngày hạn"]', "2030-01-01");
   await p.click('button:has-text("+ Thêm hạn")'); await p.waitForTimeout(300);
   const keys = await p.evaluate(() => Object.keys(localStorage));

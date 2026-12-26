@@ -4,9 +4,17 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./AuthContext.tsx";
 import { errText } from "./api.ts";
 import { Card, Btn, Msg, C, fmtVnd, fmtDate } from "./ui.tsx";
+import { ROLE_L } from "../field/FieldContext.tsx";
+
+function Members({ api, run }: any) {
+  const [rows, setRows] = useState(null), [ed, setEd] = useState({}); const load = async () => setRows((await run(() => api.admin.members())) || []); useEffect(() => { load(); }, []);
+  return <Card title="Thành viên và vai trò"><div style={{ fontSize: 12, color: C.sub, lineHeight: 1.6, marginBottom: 10 }}>Nhân viên tự đăng ký bằng email, sau đó cấp vai trò tại đây. Chưa có vai trò thì không xem được dữ liệu nhà máy.<br />Bảo vệ: sổ cổng, tuần tra, báo sự cố. Vận hành: báo sự cố, kiểm tra, việc khắc phục, xin giấy phép, nhật ký ca. Cán bộ HSE và Quản lý: toàn bộ, duyệt giấy phép (không duyệt giấy do mình xin).</div>
+    {rows === null ? "Đang tải…" : <div style={{ overflowX: "auto" }}><table className="au-tb"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Bộ phận</th><th></th></tr></thead><tbody>{rows.map(u => { const d = ed[u.user_id] || {}, role = d.role ?? (u.active ? u.role : "") ?? ""; const set = p => setEd({ ...ed, [u.user_id]: { ...d, ...p } });
+      return <tr key={u.user_id}><td>{u.full_name || "(chưa có tên)"}<div style={{ color: C.sub, fontSize: 11 }}>{u.email}{u.company && ` · ${u.company}`}</div></td><td><select aria-label={`Vai trò của ${u.email}`} className="au-in" style={{ minWidth: 150 }} value={role} onChange={e => set({ role: e.target.value })}><option value="">Chưa cấp</option>{Object.entries(ROLE_L).map(([k, l]) => <option key={k} value={k}>{l as string}</option>)}</select></td><td><input aria-label={`Bộ phận của ${u.email}`} className="au-in" style={{ minWidth: 120 }} value={d.dept ?? u.dept} onChange={e => set({ dept: e.target.value })} /></td><td><Btn kind="pri" disabled={!ed[u.user_id]} onClick={async () => { await run(() => api.admin.setMember(u.user_id, role, d.dept ?? u.dept), "Đã lưu vai trò."); setEd({ ...ed, [u.user_id]: undefined }); load(); }}>Lưu</Btn></td></tr>; })}</tbody></table></div>}</Card>;
+}
 
 export function AdminModule() {
-  const a = useAuth(); const [tab, setTab] = useState("topups"); const [msg, setMsg] = useState(null);
+  const a = useAuth(); const [tab, setTab] = useState("members"); const [msg, setMsg] = useState(null);
   const [tops, setTops] = useState([]); const [users, setUsers] = useState([]); const [codes, setCodes] = useState([]); const [q, setQ] = useState("");
   const [gen, setGen] = useState({ n: 5, credits: 100, note: "", days: "" }); const [newCodes, setNewCodes] = useState([]); const [adj, setAdj] = useState({}); const st = a.catalog.settings; const [sv, setSv] = useState({});
   const run = async (fn, ok) => { setMsg(null); try { const r = await fn(); if (ok) setMsg({ k: "ok", t: ok }); return r; } catch (e) { setMsg({ k: "err", t: errText(e) }); } };
@@ -15,8 +23,9 @@ export function AdminModule() {
   const who = id => users.find(u => u.user_id === id); const T = (k, l) => <Btn key={k} kind={tab === k ? "pri" : ""} onClick={() => setTab(k)}>{l}</Btn>;
   const SET = [["bank_bin", "Mã BIN ngân hàng nhận (6 số, ví dụ theo danh mục NAPAS)"], ["bank_name", "Tên ngân hàng (hiển thị)"], ["bank_account", "Số tài khoản nhận"], ["bank_account_name", "Tên chủ tài khoản"], ["contact_zalo_name", "Người liên hệ Zalo"], ["contact_zalo_phone", "SĐT Zalo"], ["induction_minutes", "Thời lượng huấn luyện tối thiểu (phút)"], ["induction_pass_pct", "Điểm đạt (%)"], ["induction_valid_days", "Hiệu lực huấn luyện (ngày)"]];
   return <div style={{ display: "grid", gap: 14 }}>
-    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{T("topups", `Duyệt nạp tiền (${tops.length})`)}{T("users", "Người dùng")}{T("codes", "Mã nạp")}{T("services", "Dịch vụ & giá")}{T("settings", "Cấu hình")}<Btn onClick={load}>↻ Tải lại</Btn></div>
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{T("members", "Thành viên")}{T("topups", `Duyệt nạp tiền (${tops.length})`)}{T("users", "Người dùng")}{T("codes", "Mã nạp")}{T("services", "Dịch vụ & giá")}{T("settings", "Cấu hình")}<Btn onClick={load}>↻ Tải lại</Btn></div>
     {msg && <Msg kind={msg.k}>{msg.t}</Msg>}
+    {tab === "members" && <Members api={a.api} run={run} />}
     {tab === "topups" && <Card title="Yêu cầu nạp tiền chờ duyệt"><div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>Đối chiếu sao kê ngân hàng: đúng số tiền và nội dung chuyển khoản (mã HSE…) rồi mới duyệt.</div><table className="au-tb"><thead><tr><th>Thời gian</th><th>Người dùng</th><th>Số tiền</th><th>Credit</th><th>Nội dung CK</th><th></th></tr></thead><tbody>
       {tops.length === 0 && <tr><td colSpan="6" style={{ color: C.dim }}>Không có yêu cầu chờ.</td></tr>}
       {tops.map(t => <tr key={t.id}><td>{fmtDate(t.created_at)}</td><td>{who(t.user_id)?.email || t.email || t.user_id.slice(0, 8)}<div style={{ color: C.dim, fontSize: 10 }}>{who(t.user_id)?.full_name}</div></td><td>{fmtVnd(t.vnd)}</td><td>{t.credits}</td><td style={{ fontFamily: "'DM Mono'" }}>{t.memo}</td>

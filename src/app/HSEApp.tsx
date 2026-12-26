@@ -16,6 +16,9 @@ import { initNative, hidePurchases } from "../lib/native.ts";
 installStorageNamespace();
 
 // Mô-đun nặng tải khi mở tab (giảm dung lượng tải đầu)
+import { FieldProvider, useField, useRecs, signOutSafely } from "../field/FieldContext.tsx";
+import { FieldModule, SyncBar } from "../field/FieldModule.tsx";
+import { legacy, localDT } from "../data/field.ts";
 const PlantSim = lazy(() => import("../sim/PlantSim.tsx"));
 const WwtpSim = lazy(() => import("../sim/WwtpSim.tsx"));
 const DcsScreen = lazy(() => import("../sim/DcsScreen.tsx"));
@@ -38,777 +41,6 @@ import { FORMS, PROCEDURES, FORM_CATALOG, F_CATALOG, PENALTY_GAPS, OPEN_ITEMS } 
 import { WWTP_RETROFIT, NH3_TOWER_BOQ, FURNACE_COMPARE, LINE2_EQUIPMENT, LINE2_LAYOUT, BOILER_TENDER, PLANT, CONTROLLED_CHEMICALS, DOCUMENTS, LEGAL_BASIS, SAFETY_RULES, DATA_GAPS, EMISSION_SOURCES, MONITORING_2026, MONITORING_WATER_2026, GPMT_ADJUSTMENT } from "../data/facility";
 import { wideBuildingDownwind, wideBuildingWake, lineSource, canyonLeeward, canyonWindward, ppmToMgM3, psi, PSI_TABLE, giffordHanna, boxModel } from "../lib/lowSources";
 
-// ═══════════════════════════════════════════════════════════════
-// SEED DATA
-// ═══════════════════════════════════════════════════════════════
-const initContractors = [
-  { id:"CTR-001", name:"Nguyễn Văn Thành", company:"Cơ điện Minh Quang", phone:"0901234567", zone:"Lò hơi", status:"inside", checkin:"07:32", task:"Bảo trì bơm tuần hoàn", permit:"PTW-2026-041", inducted:true, ppe:["helmet","vest","boots","gloves"], riskLevel:"Cao", expiresAt:"17:00",
-    safetyTraining:{ passed:true, date:"10/05/2026", score:92, modules:["PCCC","Hóa chất","Sơ cứu","Làm việc trên cao"], trainer:"Nguyễn V.A", expiry:"10/05/2027" } },
-  { id:"CTR-002", name:"Trần Thị Lan", company:"Xây dựng Hoà Bình", phone:"0912345678", zone:"Phân xưởng NPK", status:"inside", checkin:"08:15", task:"Sơn tường kho chứa", permit:"PTW-2026-042", inducted:true, ppe:["helmet","vest","mask"], riskLevel:"Thấp", expiresAt:"16:00",
-    safetyTraining:{ passed:true, date:"08/05/2026", score:85, modules:["PCCC","Hóa chất","Dung môi"], trainer:"Lê T.C", expiry:"08/05/2027" } },
-  { id:"CTR-003", name:"Lê Quốc Hùng", company:"Điện lạnh Nam Bộ", phone:"0923456789", zone:"Văn phòng", status:"pending", checkin:null, task:"Bảo trì điều hoà", permit:null, inducted:false, ppe:[], riskLevel:"—",
-    safetyTraining:{ passed:false, date:null, score:null, modules:[], trainer:null, expiry:null } },
-  { id:"CTR-004", name:"Phạm Văn Đức", company:"Vệ sinh KCN Long An", phone:"0934567890", zone:"HTXLNT", status:"outside", checkin:"06:00", task:"Hút bùn bể anoxic", permit:"PTW-2026-040", inducted:true, ppe:["helmet","vest","boots","mask"], riskLevel:"Trung bình",
-    safetyTraining:{ passed:true, date:"02/04/2026", score:78, modules:["PCCC","Không gian hạn chế","Sơ cứu"], trainer:"Nguyễn V.A", expiry:"02/04/2027" } },
-];
-
-const initPTW = [
-  { id:"PTW-2026-041", contractor:"Nguyễn Văn Thành", zone:"Lò hơi", task:"Bảo trì bơm tuần hoàn", risk:"Cao", issued:"07:00", expires:"17:00", status:"active", approver:"Phong Nguyen", hazards:["Điện","Nhiệt độ cao"] },
-  { id:"PTW-2026-042", contractor:"Trần Thị Lan", zone:"Phân xưởng NPK", task:"Sơn tường kho", risk:"Thấp", issued:"08:00", expires:"16:00", status:"active", approver:"Phong Nguyen", hazards:["Dung môi","Hóa chất"] },
-  { id:"PTW-2026-040", contractor:"Phạm Văn Đức", zone:"HTXLNT", task:"Hút bùn bể anoxic", risk:"Trung bình", issued:"06:00", expires:"12:00", status:"closed", approver:"Lê T.C", hazards:["Không gian hạn chế","Khí độc"] },
-];
-
-const initIncidents = [
-  { id:"INC-001", time:"09:14", date:"16/05", type:"near_miss", severity:"minor", area:"Kho Hóa chất B", desc:"Nhân viên suýt trượt chân do nước đọng gần bồn NaOH", reporter:"Nguyễn V.A", status:"open", source:"internal" },
-  { id:"INC-002", time:"14:30", date:"12/05", type:"violation", severity:"moderate", area:"Phân xưởng NPK", desc:"Nhà thầu không mặc PPE đúng quy định tại khu vực bụi NPK", reporter:"Lê T.C", status:"closed", source:"contractor" },
-  { id:"INC-003", time:"11:00", date:"08/05", type:"near_miss", severity:"minor", area:"Lò hơi", desc:"Van áp suất phát tín hiệu cảnh báo — kiểm tra định kỳ chưa đến hạn", reporter:"Trần T.B", status:"closed", source:"internal" },
-];
-
-const initChecklists = [
-  { id:"CL-001", area:"Kho hóa chất A", date:"16/05", shift:"Sáng", total:12, pass:12, done:true, inspector:"Nguyễn V.A", failItems:[] },
-  { id:"CL-002", area:"HTXLNT", date:"16/05", shift:"Sáng", total:15, pass:14, done:true, inspector:"Lê T.C", failItems:["Van xả Aerotank rò rỉ nhỏ"] },
-  { id:"CL-003", area:"Phân xưởng NPK", date:"16/05", shift:"Chiều", total:18, pass:0, done:false, inspector:"Trần T.B", failItems:[] },
-  { id:"CL-004", area:"Lò hơi", date:"16/05", shift:"Sáng", total:10, pass:10, done:true, inspector:"Phạm V.D", failItems:[] },
-];
-
-
-
-
-const CL_ITEMS = [
-  "Biển cảnh báo nguy hiểm đầy đủ, rõ ràng","Lối thoát hiểm không bị chặn",
-  "Thiết bị chữa cháy trong hạn sử dụng","Vòi xả khẩn cấp hoạt động tốt",
-  "Hóa chất dán nhãn GHS đúng quy định","Bao bì không rò rỉ, hở",
-  "MSDS có sẵn tại khu vực","Khu vực thông thoáng, không mùi bất thường",
-  "PPE sẵn sàng tại lối vào","Sàn không có hóa chất đổ, khô ráo",
-  "Phân loại hóa chất đúng tương thích","Sổ theo dõi xuất nhập cập nhật",
-];
-
-// ═══════════════════════════════════════════════════════════════
-// MODULE: DASHBOARD (Unified)
-// ═══════════════════════════════════════════════════════════════
-// ═══════════════════════════════════════════════════════════════
-// MODULE: CONTRACTOR MANAGEMENT
-// ═══════════════════════════════════════════════════════════════
-function ContractorModule({ contractors, setContractors, ptw, setPTW }: any) {
-  const [tab, setTab] = useState("list");
-  const [selected, setSelected] = useState(null);
-  const [showCheckin, setShowCheckin] = useState(false);
-  const [scanPhase, setScanPhase] = useState("scan"); // scan|found|done
-  const [foundCtr, setFoundCtr] = useState(null);
-  const [checkinLoading, setCheckinLoading] = useState(false);
-  const [filter, setFilter] = useState("all");
-
-  // PTW form
-  const [ptwForm, setPtwForm] = useState({ contractor:"", zone:"", task:"", risk:"Trung bình", date:"", timeStart:"07:00", timeEnd:"17:00", hazards:[], measures:"" });
-  const [ptwLoading, setPtwLoading] = useState(false);
-  const [ptwDone, setPtwDone] = useState(null);
-
-  const HAZARDS = ["Điện","Hóa chất","Làm việc trên cao","Không gian hạn chế","Cháy nổ","Vận hành thiết bị","Nâng hạ","Bụi độc hại","Áp lực cao","Bức xạ"];
-  const ZONES = ["Kho Hóa chất A","Kho Hóa chất B","HTXLNT","Phân xưởng NPK","Lò hơi","Văn phòng","Bãi CTNH","Trạm điện"];
-
-  const filtered = contractors.filter(c=>filter==="all"||c.status===filter);
-  const inside = contractors.filter(c=>c.status==="inside").length;
-  const pending = contractors.filter(c=>c.status==="pending").length;
-
-  // Simulate QR scan
-  const startScan = () => {
-    setScanPhase("scan");
-    setFoundCtr(null);
-    setShowCheckin(true);
-    setTimeout(()=>{
-      const ctr = contractors.find(c=>c.status==="pending") || contractors[0];
-      setFoundCtr(ctr);
-      setScanPhase("found");
-    }, 2000);
-  };
-
-  const doCheckin = () => {
-    setCheckinLoading(true);
-    setTimeout(()=>{
-      if(foundCtr) {
-        setContractors(prev=>prev.map(c=>c.id===foundCtr.id?{...c,status:"inside",checkin:new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}),inducted:true}:c));
-      }
-      setCheckinLoading(false);
-      setScanPhase("done");
-    }, 900);
-  };
-
-  const doCheckout = (ctr) => {
-    setContractors(prev=>prev.map(c=>c.id===ctr.id?{...c,status:"outside",checkout:new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}:c));
-    setSelected(null);
-  };
-
-  const submitPTW = () => {
-    setPtwLoading(true);
-    setTimeout(()=>{
-      const id = `PTW-2026-${String(Math.floor(Math.random()*900+100))}`;
-      const newP = { id, contractor:ptwForm.contractor, zone:ptwForm.zone, task:ptwForm.task, risk:ptwForm.risk, issued:new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}), expires:ptwForm.timeEnd, status:"active", approver:"Phong Nguyen", hazards:ptwForm.hazards };
-      setPTW(prev=>[newP,...prev]);
-      setPtwLoading(false);
-      setPtwDone(id);
-    }, 1200);
-  };
-
-  const toggleH = (h) => setPtwForm(f=>({...f,hazards:f.hazards.includes(h)?f.hazards.filter(x=>x!==h):[...f.hazards,h]}));
-
-  const TABS = [["list","👷 Nhà Thầu"],["add","➕ Nhập Thủ Công"],["ptw","📋 Permit to Work"],["qr","📷 QR Check-in"],["induction","📚 Induction"]];
-
-  // ── Form thêm nhà thầu thủ công ──
-  const EMPTY_CTR_FORM = { name:"", company:"", phone:"", zone:"", task:"", riskLevel:"Trung bình", ppe:[], safetyModules:[], trainerName:"", trainingDate:"", trainingScore:"", trainingExpiry:"" };
-  const [addForm, setAddForm] = useState(EMPTY_CTR_FORM);
-  const [addLoading, setAddLoading] = useState(false);
-  const [addDone, setAddDone] = useState(null);
-  const ST_MODULES = ["PCCC","Hóa chất","Sơ cứu","Làm việc trên cao","Không gian hạn chế","Điện","Dung môi","Thiết bị nâng hạ"];
-  const PPE_OPTS = [["helmet","🪖 Mũ bảo hiểm"],["vest","🦺 Áo phản quang"],["boots","👢 Giày bảo hộ"],["gloves","🧤 Găng tay"],["mask","😷 Khẩu trang"]];
-  const toggleAddPPE = (p) => setAddForm(f=>({...f,ppe:f.ppe.includes(p)?f.ppe.filter(x=>x!==p):[...f.ppe,p]}));
-  const toggleAddST = (m) => setAddForm(f=>({...f,safetyModules:f.safetyModules.includes(m)?f.safetyModules.filter(x=>x!==m):[...f.safetyModules,m]}));
-  const submitAdd = () => {
-    if (!addForm.name||!addForm.company||!addForm.phone||!addForm.zone) return;
-    setAddLoading(true);
-    const trainPassed = addForm.safetyModules.length>0 && addForm.trainingDate && +addForm.trainingScore>=70;
-    setTimeout(()=>{
-      const id = `CTR-${String(contractors.length+1).padStart(3,"0")}`;
-      const newC = {
-        id, name:addForm.name, company:addForm.company, phone:addForm.phone,
-        zone:addForm.zone, status:trainPassed?"pending":"pending",
-        checkin:null, task:addForm.task, permit:null,
-        inducted:false, ppe:addForm.ppe, riskLevel:addForm.riskLevel,
-        safetyTraining:{
-          passed:trainPassed,
-          date:addForm.trainingDate||null,
-          score:addForm.trainingScore?+addForm.trainingScore:null,
-          modules:addForm.safetyModules,
-          trainer:addForm.trainerName||null,
-          expiry:addForm.trainingExpiry||null,
-        },
-      };
-      setContractors(prev=>[newC,...prev]);
-      setAddLoading(false);
-      setAddDone(newC);
-      setAddForm(EMPTY_CTR_FORM);
-    },900);
-  };
-
-  return (
-    <div className="anim-fade">
-      <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:16 }}>
-        <KPICard icon="👷" label="Trong nhà máy" value={inside} color={T.green} sub="Đang làm việc" />
-        <KPICard icon="⏳" label="Chờ induction" value={pending} color={pending?T.amber:T.green} sub={pending?"Chưa được vào":"Tất cả OK"} />
-        <KPICard icon="📋" label="PTW đang mở" value={ptw.filter(p=>p.status==="active").length} color={T.blue} sub="Permit to Work" />
-        <KPICard icon="🚪" label="Tổng nhà thầu hôm nay" value={contractors.length} color={T.sub} />
-      </div>
-
-      {pending>0 && <AlertBox level="warn" msg={`${pending} nhà thầu chưa Induction (${contractors.filter(c=>c.status==="pending").map(c=>`${c.id} ${c.name}${c.company?` — ${c.company}`:""}`).join("; ")}) cần hoàn thành trước khi vào`} />}
-
-      {/* Tabs */}
-      <div style={{ display:"flex", gap:6, marginBottom:16, borderBottom:`1px solid ${T.border}`, paddingBottom:0, overflowX:"auto", flexWrap:"nowrap", alignItems:"center" }}>
-        {TABS.map(([id,label])=>(
-          <button key={id} onClick={()=>setTab(id)} style={{ whiteSpace:"nowrap", flexShrink:0, background:"none", border:"none", borderBottom:tab===id?`2px solid ${T.green}`:"2px solid transparent", color:tab===id?T.green:T.sub, padding:"9px 14px", fontSize:12, fontWeight:tab===id?700:500, cursor:"pointer", fontFamily:"'Outfit',sans-serif", transition:"all .15s" }}>{label}</button>
-        ))}
-        <div style={{ marginLeft:"auto", flexShrink:0, paddingLeft:8 }}>
-          <Btn small onClick={startScan} color={T.orange}>📷 QR Check-in</Btn>
-        </div>
-      </div>
-
-      {tab==="list" && (
-        <div>
-          <div style={{ display:"flex", gap:8, marginBottom:12 }}>
-            {[["all","Tất cả"],["inside","Trong NM"],["pending","Chờ"],["outside","Đã ra"]].map(([v,l])=>(
-              <button key={v} onClick={()=>setFilter(v)} style={{ background:filter===v?T.green:T.ghost, color:filter===v?"#fff":T.sub, border:`1px solid ${filter===v?T.green:T.border}`, borderRadius:20, padding:"5px 13px", fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"inherit" }}>{l} {v==="all"?`(${contractors.length})`:v==="inside"?`(${inside})`:v==="pending"?`(${pending})`:""}</button>
-            ))}
-          </div>
-          <Table
-            heads={["ID","Họ tên","Công ty","Khu vực","Công việc","PPE","Huấn luyện AT","Permit","Trạng thái","Thao tác"]}
-            rows={filtered.map(c=>{
-              const st = c.safetyTraining;
-              const stColor = !st?.passed ? T.red : (st.score>=90?T.green:st.score>=70?T.amber:T.orange);
-              return (
-              <tr key={c.id} onClick={()=>setSelected(c)} style={{ cursor:"pointer" }} onMouseEnter={e=>e.currentTarget.style.background=T.ghost} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-                <TD><Mono c={T.sub}>{c.id}</Mono></TD>
-                <TD><div style={{ fontWeight:600, color:T.text }}>{c.name}</div><div style={{ fontSize:10, color:T.sub }}>{c.phone}</div></TD>
-                <TD style={{ color:T.sub, fontSize:11 }}>{c.company}</TD>
-                <TD><Pill label={c.zone} color={T.blue} size={10}/></TD>
-                <TD style={{ color:T.sub, fontSize:11, maxWidth:140 }}>{c.task}</TD>
-                <TD>
-                  <div style={{ display:"flex", gap:3, flexWrap:"wrap" }}>
-                    {["helmet","vest","boots","gloves","mask"].map(p=>(
-                      <span key={p} style={{ fontSize:12, opacity:c.ppe.includes(p)?1:.22 }}>{{"helmet":"🪖","vest":"🦺","boots":"👢","gloves":"🧤","mask":"😷"}[p]}</span>
-                    ))}
-                    {!c.inducted && <Pill label="⚠ Chưa IT" color={T.red} size={9}/>}
-                  </div>
-                </TD>
-                <TD>
-                  {st?.passed ? (
-                    <div>
-                      <div style={{ display:"flex", alignItems:"center", gap:5, marginBottom:3 }}>
-                        <span style={{ fontSize:13, color:stColor, fontWeight:800 }}>{st.score}%</span>
-                        <Pill label="✓ Đạt" color={stColor} size={9}/>
-                      </div>
-                      <div style={{ fontSize:9, color:T.dim }}>{st.date} · {st.trainer}</div>
-                      <div style={{ fontSize:9, color:T.dim }}>HH: {st.expiry||"—"}</div>
-                    </div>
-                  ) : (
-                    <div>
-                      <Pill label="✗ Chưa huấn luyện" color={T.red} size={9}/>
-                      {st?.date && <div style={{ fontSize:9, color:T.red, marginTop:3 }}>Điểm: {st.score||"—"}/100</div>}
-                    </div>
-                  )}
-                </TD>
-                <TD>{c.permit ? <Mono c={T.green}>{c.permit}</Mono> : <span style={{ color:T.dim, fontSize:10 }}>—</span>}</TD>
-                <TD><StatusChip status={c.status}/></TD>
-                <TD>
-                  <div style={{ display:"flex", gap:5 }}>
-                    {c.status==="inside" && <Btn small onClick={(e)=>{e.stopPropagation();doCheckout(c);}} color={T.red} variant="ghost">Check-out</Btn>}
-                    {c.status==="pending" && <Btn small onClick={(e)=>{e.stopPropagation();startScan();}} color={T.green}>Check-in</Btn>}
-                  </div>
-                </TD>
-              </tr>
-            );})}
-          />
-        </div>
-      )}
-
-      {tab==="add" && (
-        <div>
-          {addDone ? (
-            <div className="anim-pop" style={{ maxWidth:560, margin:"0 auto" }}>
-              <AlertBox level="ok" msg={`✓ Đã thêm nhà thầu ${addDone.name} (${addDone.id}) — ${addDone.safetyTraining.passed?"Đã có chứng chỉ huấn luyện AT":"Chưa huấn luyện AT, cần sắp xếp trước khi vào khu vực sản xuất"}`} />
-              <div style={{ display:"flex", gap:10, marginTop:12 }}>
-                <Btn onClick={()=>setAddDone(null)} color={T.green} full>+ Nhập nhà thầu tiếp theo</Btn>
-                <Btn onClick={()=>{setAddDone(null);setTab("list");}} outline color={T.sub} full>← Về danh sách</Btn>
-              </div>
-            </div>
-          ) : (
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:24 }}>
-              {/* Cột trái: thông tin cơ bản */}
-              <div>
-                <div style={{ fontSize:13, fontWeight:700, color:T.text, marginBottom:16, paddingBottom:8, borderBottom:`1px solid ${T.border}` }}>
-                  👷 Thông tin nhà thầu
-                </div>
-                <Input label="Họ và tên *" placeholder="Nguyễn Văn A" value={addForm.name} onChange={e=>setAddForm(f=>({...f,name:e.target.value}))} />
-                <Input label="Công ty / Đơn vị *" placeholder="Công ty Cơ điện ABC" value={addForm.company} onChange={e=>setAddForm(f=>({...f,company:e.target.value}))} />
-                <Input label="Số điện thoại *" placeholder="09xxxxxxxx" type="tel" value={addForm.phone} onChange={e=>setAddForm(f=>({...f,phone:e.target.value}))} />
-                <Select label="Khu vực làm việc *" value={addForm.zone} onChange={e=>setAddForm(f=>({...f,zone:e.target.value}))} options={[{v:"",l:"-- Chọn khu vực --"},...ZONES.map(z=>({v:z,l:z}))]} />
-                <Input label="Mô tả công việc" placeholder="VD: Bảo trì bơm tuần hoàn lò hơi..." value={addForm.task} onChange={e=>setAddForm(f=>({...f,task:e.target.value}))} multiline />
-                <Select label="Mức rủi ro công việc" value={addForm.riskLevel} onChange={e=>setAddForm(f=>({...f,riskLevel:e.target.value}))} options={["Thấp","Trung bình","Cao","Rất cao"]} />
-
-                <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:8, textTransform:"uppercase", letterSpacing:".5px" }}>PPE được trang bị</div>
-                <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:16 }}>
-                  {PPE_OPTS.map(([p,l])=>(
-                    <div key={p} onClick={()=>toggleAddPPE(p)} style={{ background:addForm.ppe.includes(p)?T.green+"18":T.ghost, border:`1.5px solid ${addForm.ppe.includes(p)?T.green:T.border}`, borderRadius:10, padding:"8px 12px", cursor:"pointer", fontSize:12, fontWeight:600, color:addForm.ppe.includes(p)?T.green:T.sub, transition:"all .12s" }}>{l}</div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Cột phải: huấn luyện an toàn */}
-              <div>
-                <div style={{ fontSize:13, fontWeight:700, color:T.text, marginBottom:16, paddingBottom:8, borderBottom:`1px solid ${T.border}` }}>
-                  🎓 Đánh giá Huấn luyện An toàn
-                </div>
-                <AlertBox level="info" msg="Nhà thầu phải đạt ≥70% bài kiểm tra để được xếp loại 'Đã huấn luyện'. Dưới 70% phải học lại trước khi vào khu vực sản xuất." compact />
-
-                <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:8, marginTop:6, textTransform:"uppercase", letterSpacing:".5px" }}>Nội dung đã huấn luyện</div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:6, marginBottom:14 }}>
-                  {ST_MODULES.map(m=>(
-                    <div key={m} onClick={()=>toggleAddST(m)} style={{ background:addForm.safetyModules.includes(m)?T.violet+"18":T.ghost, border:`1.5px solid ${addForm.safetyModules.includes(m)?T.violet:T.border}`, borderRadius:9, padding:"8px 10px", cursor:"pointer", fontSize:11, fontWeight:addForm.safetyModules.includes(m)?700:400, color:addForm.safetyModules.includes(m)?T.violet:T.sub, transition:"all .12s", textAlign:"center" }}>
-                      {addForm.safetyModules.includes(m)?"✓ ":""}{m}
-                    </div>
-                  ))}
-                </div>
-
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <Input label="Ngày huấn luyện" type="date" value={addForm.trainingDate} onChange={e=>setAddForm(f=>({...f,trainingDate:e.target.value}))} />
-                  <div>
-                    <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:6, textTransform:"uppercase", letterSpacing:".5px" }}>Điểm kiểm tra (/100)</div>
-                    <div style={{ position:"relative" }}>
-                      <input type="number" min={0} max={100} placeholder="0–100" value={addForm.trainingScore} onChange={e=>setAddForm(f=>({...f,trainingScore:e.target.value}))}
-                        style={{ width:"100%", background:T.ghost, border:`1.5px solid ${addForm.trainingScore?(+addForm.trainingScore>=70?T.green:T.red):T.border}`, borderRadius:10, padding:"10px 13px", color:T.text, fontSize:13, outline:"none", fontFamily:"'Outfit',sans-serif" }} />
-                      {addForm.trainingScore && (
-                        <div style={{ position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", fontSize:11, fontWeight:700, color:+addForm.trainingScore>=70?T.green:T.red }}>
-                          {+addForm.trainingScore>=70?"✓ Đạt":"✗ Trượt"}
-                        </div>
-                      )}
-                    </div>
-                    {addForm.trainingScore && +addForm.trainingScore<70 && (
-                      <div style={{ fontSize:9, color:T.red, marginTop:3 }}>Cần ≥70% để được phép vào nhà máy</div>
-                    )}
-                  </div>
-                  <Input label="Người huấn luyện" placeholder="Tên CBHSE" value={addForm.trainerName} onChange={e=>setAddForm(f=>({...f,trainerName:e.target.value}))} />
-                  <Input label="Ngày hết hạn chứng chỉ" type="date" value={addForm.trainingExpiry} onChange={e=>setAddForm(f=>({...f,trainingExpiry:e.target.value}))} />
-                </div>
-
-                {/* Preview */}
-                {(addForm.name||addForm.safetyModules.length>0) && (
-                  <div style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:12, padding:"12px 14px", marginTop:6, marginBottom:14 }}>
-                    <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:8, textTransform:"uppercase", letterSpacing:".5px" }}>Preview hồ sơ</div>
-                    <div style={{ fontSize:12, fontWeight:700, color:T.text }}>{addForm.name||"(Chưa nhập tên)"}</div>
-                    <div style={{ fontSize:11, color:T.sub, marginTop:2 }}>{addForm.company||"(Chưa nhập công ty)"} · {addForm.zone||"(Chưa chọn khu vực)"}</div>
-                    <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:8 }}>
-                      {addForm.safetyModules.length>0
-                        ? addForm.safetyModules.map(m=><Pill key={m} label={m} color={T.violet} size={9}/>)
-                        : <span style={{ fontSize:10, color:T.dim }}>Chưa chọn nội dung huấn luyện</span>}
-                    </div>
-                    {addForm.trainingScore && (
-                      <div style={{ marginTop:8, display:"flex", gap:8, alignItems:"center" }}>
-                        <div style={{ fontSize:20, fontWeight:800, color:+addForm.trainingScore>=70?T.green:T.red }}>{addForm.trainingScore}%</div>
-                        <Pill label={+addForm.trainingScore>=70?"✓ Đạt yêu cầu vào nhà máy":"✗ Chưa đủ điều kiện"} color={+addForm.trainingScore>=70?T.green:T.red}/>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <Btn onClick={submitAdd} loading={addLoading} color={T.green} full disabled={!addForm.name||!addForm.company||!addForm.phone||!addForm.zone}>
-                  ✓ Lưu hồ sơ nhà thầu
-                </Btn>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab==="ptw" && (
-        <div>
-          {ptwDone ? (
-            <div className="anim-pop" style={{ textAlign:"center", padding:"30px 20px" }}>
-              <div style={{ fontSize:48, marginBottom:12 }}>📋</div>
-              <Syne s={18} c={T.green} style={{ display:"block", marginBottom:6 }}>PTW Đã phát hành!</Syne>
-              <Mono c={T.blue} s={14}>{ptwDone}</Mono>
-              <div style={{ marginTop:20 }}>
-                <Btn onClick={()=>{setPtwDone(null);setPtwForm({contractor:"",zone:"",task:"",risk:"Trung bình",date:"",timeStart:"07:00",timeEnd:"17:00",hazards:[],measures:""}); }} color={T.blue}>+ Tạo PTW mới</Btn>
-              </div>
-            </div>
-          ) : (
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
-              <div>
-                <Syne s={13} style={{ display:"block", marginBottom:14 }}>Phát hành Permit to Work mới</Syne>
-                <Select label="Nhà thầu *" value={ptwForm.contractor} onChange={e=>setPtwForm(f=>({...f,contractor:e.target.value}))} options={[{v:"",l:"-- Chọn nhà thầu --"},...contractors.map(c=>({v:c.name,l:`${c.name} — ${c.company}`}))]} />
-                <Select label="Khu vực *" value={ptwForm.zone} onChange={e=>setPtwForm(f=>({...f,zone:e.target.value}))} options={[{v:"",l:"-- Chọn khu vực --"},...ZONES.map(z=>({v:z,l:z}))]} />
-                <Input label="Mô tả công việc *" placeholder="Chi tiết công việc cần thực hiện..." value={ptwForm.task} onChange={e=>setPtwForm(f=>({...f,task:e.target.value}))} multiline />
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <Input label="Ngày" type="date" value={ptwForm.date} onChange={e=>setPtwForm(f=>({...f,date:e.target.value}))} />
-                  <Select label="Mức rủi ro" value={ptwForm.risk} onChange={e=>setPtwForm(f=>({...f,risk:e.target.value}))} options={["Thấp","Trung bình","Cao","Rất cao"]} />
-                </div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                  <Input label="Giờ bắt đầu" type="time" value={ptwForm.timeStart} onChange={e=>setPtwForm(f=>({...f,timeStart:e.target.value}))} />
-                  <Input label="Giờ kết thúc" type="time" value={ptwForm.timeEnd} onChange={e=>setPtwForm(f=>({...f,timeEnd:e.target.value}))} />
-                </div>
-                <Btn onClick={submitPTW} loading={ptwLoading} color={T.green} full disabled={!ptwForm.contractor||!ptwForm.zone||!ptwForm.task}>📋 Phát hành PTW</Btn>
-              </div>
-              <div>
-                <Syne s={13} style={{ display:"block", marginBottom:14 }}>Chọn nguy cơ tiềm ẩn</Syne>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:7, marginBottom:14 }}>
-                  {HAZARDS.map(h=>(
-                    <div key={h} onClick={()=>toggleH(h)} style={{ background:ptwForm.hazards.includes(h)?T.red+"18":T.ghost, border:`1.5px solid ${ptwForm.hazards.includes(h)?T.red:T.border}`, borderRadius:10, padding:"9px 11px", cursor:"pointer", fontSize:11, fontWeight:ptwForm.hazards.includes(h)?700:500, color:ptwForm.hazards.includes(h)?T.red:T.sub, transition:"all .12s", textAlign:"center" }}>
-                      {ptwForm.hazards.includes(h)?"⚠ ":""}{h}
-                    </div>
-                  ))}
-                </div>
-                <Input label="Biện pháp kiểm soát" placeholder="LOTO, PPE level, cách ly, v.v..." value={ptwForm.measures} onChange={e=>setPtwForm(f=>({...f,measures:e.target.value}))} multiline />
-
-                <Divider />
-                <Syne s={12} style={{ display:"block", marginBottom:10, color:T.sub }}>PTW đang hoạt động</Syne>
-                {ptw.filter(p=>p.status==="active").map(p=>(
-                  <div key={p.id} style={{ background:T.ghost, borderRadius:10, padding:"10px 12px", marginBottom:8, border:`1px solid ${T.green}33` }}>
-                    <div style={{ display:"flex", justifyContent:"space-between" }}>
-                      <Mono c={T.green}>{p.id}</Mono>
-                      <Pill label={`hết hạn ${p.expires}`} color={T.amber} size={10}/>
-                    </div>
-                    <div style={{ fontSize:11, fontWeight:600, color:T.text, marginTop:4 }}>{p.contractor} — {p.zone}</div>
-                    <div style={{ fontSize:10, color:T.sub, marginTop:2 }}>{p.task}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab==="qr" && (
-        <div style={{ maxWidth:400, margin:"0 auto", textAlign:"center", padding:"20px 0" }}>
-          <div style={{ fontSize:48, marginBottom:16 }}>📷</div>
-          <Syne s={16} style={{ display:"block", marginBottom:8 }}>QR Check-in Nhà Thầu</Syne>
-          <div style={{ fontSize:12, color:T.sub, marginBottom:24 }}>Nhà thầu quét mã QR tại cổng bảo vệ hoặc HSE Staff scan bằng tablet</div>
-          <Btn onClick={startScan} color={T.orange} full>📷 Bắt đầu Scan QR</Btn>
-        </div>
-      )}
-
-      {tab==="induction" && (
-        <div>
-          <AlertBox level="info" msg="Induction HSE là bắt buộc trước khi nhà thầu vào bất kỳ khu vực sản xuất nào. Bao gồm: Nội quy an toàn, PPE, Thoát hiểm khẩn cấp, Hóa chất nguy hiểm." />
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
-            {contractors.map(c=>(
-              <div key={c.id} style={{ background:T.card, border:`1px solid ${c.inducted?T.green+"44":T.amber+"44"}`, borderRadius:14, padding:"14px 16px" }}>
-                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                  <div style={{ fontWeight:700, color:T.text }}>{c.name}</div>
-                  <Pill label={c.inducted?"✓ Đã IT":"⚠ Chưa IT"} color={c.inducted?T.green:T.amber} />
-                </div>
-                <div style={{ fontSize:11, color:T.sub, marginBottom:8 }}>{c.company}</div>
-                {!c.inducted && (
-                  <Btn small onClick={()=>setContractors(prev=>prev.map(x=>x.id===c.id?{...x,inducted:true}:x))} color={T.green} full>✓ Xác nhận đã Induction</Btn>
-                )}
-                {c.inducted && <div style={{ fontSize:10, color:T.green }}>✓ Đã hoàn thành Induction HSE</div>}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Contractor detail modal */}
-      <Modal show={!!selected} title={selected?.name||""} onClose={()=>setSelected(null)}>
-        {selected && (
-          <div>
-            <div style={{ display:"flex", gap:10, marginBottom:14, flexWrap:"wrap" }}>
-              <StatusChip status={selected.status}/>
-              <Pill label={selected.riskLevel||"—"} color={selected.riskLevel==="Cao"?T.red:selected.riskLevel==="Trung bình"?T.amber:T.green} />
-              {selected.inducted?<Pill label="✓ Đã Induction" color={T.green}/>:<Pill label="⚠ Chưa IT" color={T.red}/>}
-            </div>
-            <Divider margin="0 0 14px"/>
-            {[["Công ty",selected.company],["Điện thoại",selected.phone],["Khu vực",selected.zone],["Công việc",selected.task],["Check-in",selected.checkin||"—"],["Permit",selected.permit||"Chưa có PTW"],["PTW hết hạn",selected.expiresAt||"—"]].map(([k,v])=>(
-              <div key={k} style={{ display:"flex", justifyContent:"space-between", padding:"8px 0", borderBottom:`1px solid ${T.border}` }}>
-                <span style={{ fontSize:12, color:T.sub }}>{k}</span>
-                <span style={{ fontSize:12, fontWeight:600, color:T.text }}>{v}</span>
-              </div>
-            ))}
-
-            {/* Huấn luyện an toàn */}
-            {selected.safetyTraining && (
-              <div style={{ marginTop:14, background:selected.safetyTraining.passed?T.green+"0e":T.red+"0e", border:`1px solid ${selected.safetyTraining.passed?T.green+"44":T.red+"33"}`, borderRadius:12, padding:"13px 14px" }}>
-                <div style={{ fontSize:10, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:".5px", marginBottom:10 }}>🎓 Huấn luyện An toàn</div>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-                  <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-                    <div style={{ fontSize:24, fontWeight:800, color:selected.safetyTraining.passed?T.green:T.red }}>
-                      {selected.safetyTraining.score!=null?`${selected.safetyTraining.score}%`:"—"}
-                    </div>
-                    <Pill label={selected.safetyTraining.passed?"✓ Đạt yêu cầu":"✗ Chưa đủ điều kiện"} color={selected.safetyTraining.passed?T.green:T.red}/>
-                  </div>
-                  {selected.safetyTraining.passed && (
-                    <div style={{ fontSize:10, color:T.sub, textAlign:"right" }}>
-                      <div>HH: {selected.safetyTraining.expiry||"—"}</div>
-                      <div>PT: {selected.safetyTraining.trainer||"—"}</div>
-                    </div>
-                  )}
-                </div>
-                {selected.safetyTraining.modules?.length>0 && (
-                  <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
-                    {selected.safetyTraining.modules.map(m=><Pill key={m} label={m} color={selected.safetyTraining.passed?T.green:T.amber} size={9}/>)}
-                  </div>
-                )}
-                {!selected.safetyTraining.passed && (
-                  <div style={{ marginTop:10 }}>
-                    <Btn small onClick={()=>{
-                      setContractors(prev=>prev.map(c=>c.id===selected.id?{...c,safetyTraining:{...c.safetyTraining,passed:true,date:new Date().toLocaleDateString("vi-VN"),score:80,trainer:"Phong Nguyen",expiry:"năm sau"}}:c));
-                      setSelected(prev=>({...prev,safetyTraining:{...prev.safetyTraining,passed:true,score:80,date:new Date().toLocaleDateString("vi-VN"),trainer:"Phong Nguyen"}}));
-                    }} color={T.violet} full>🎓 Xác nhận đã hoàn thành huấn luyện AT</Btn>
-                  </div>
-                )}
-              </div>
-            )}
-            <div style={{ marginTop:14 }}>
-              <div style={{ fontSize:10, fontWeight:700, color:T.sub, marginBottom:8, textTransform:"uppercase", letterSpacing:".5px" }}>PPE Đã kiểm tra</div>
-              <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-                {["helmet","vest","boots","gloves","mask"].map(p=>(
-                  <div key={p} style={{ background:selected.ppe.includes(p)?T.green+"18":T.red+"15", border:`1px solid ${selected.ppe.includes(p)?T.green+"44":T.red+"33"}`, borderRadius:10, padding:"7px 12px", fontSize:12, color:selected.ppe.includes(p)?T.green:T.red, fontWeight:600 }}>
-                    {{"helmet":"🪖 Mũ","vest":"🦺 Áo","boots":"👢 Bảo hộ","gloves":"🧤 Găng","mask":"😷 Khẩu trang"}[p]}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div style={{ display:"flex", gap:10, marginTop:18 }}>
-              {selected.status==="inside" && <Btn onClick={()=>doCheckout(selected)} color={T.red} full>🚪 Check-out khỏi NM</Btn>}
-              <Btn onClick={()=>{setTab("ptw");setSelected(null);}} color={T.blue} full variant={selected.status!=="inside"?"solid":"ghost"}>📋 Tạo PTW</Btn>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      {/* QR Scan Modal */}
-      <Modal show={showCheckin} title="📷 QR Scan Check-in" onClose={()=>{setShowCheckin(false);setScanPhase("scan");}} width={420}>
-        {scanPhase==="scan" && (
-          <div style={{ textAlign:"center", padding:"10px 0" }}>
-            <div style={{ position:"relative", width:240, height:240, margin:"0 auto 20px", borderRadius:20, overflow:"hidden", background:T.ghost }}>
-              <div style={{ position:"absolute", inset:16, border:`2px solid ${T.green}`, borderRadius:14 }}/>
-              {[[0,0],[0,1],[1,0],[1,1]].map(([r,c],i)=>(
-                <div key={i} style={{ position:"absolute", top:r===0?16:"auto", bottom:r===1?16:"auto", left:c===0?16:"auto", right:c===1?16:"auto", width:22, height:22, borderTop:r===0?`3px solid ${T.green}`:"none", borderBottom:r===1?`3px solid ${T.green}`:"none", borderLeft:c===0?`3px solid ${T.green}`:"none", borderRight:c===1?`3px solid ${T.green}`:"none" }}/>
-              ))}
-              <div style={{ position:"absolute", left:18, right:18, height:2, background:`linear-gradient(90deg,transparent,${T.green},transparent)`, animation:"scanBar 1.8s ease-in-out infinite", boxShadow:`0 0 8px ${T.green}` }}/>
-              <div style={{ position:"absolute", inset:40, display:"grid", gridTemplateColumns:"repeat(6,1fr)", gap:4, opacity:.2 }}>
-                {Array(36).fill(0).map((_,i)=><div key={i} style={{ background:Math.random()>.5?T.green:"transparent", borderRadius:2 }}/>)}
-              </div>
-            </div>
-            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, color:T.green, fontSize:13, fontWeight:600 }}>
-              <Spinner color={T.green}/> Đang nhận diện mã QR...
-            </div>
-          </div>
-        )}
-
-        {scanPhase==="found" && foundCtr && (
-          <div className="anim-pop">
-            <AlertBox level="ok" msg="✓ Nhận diện thành công!" />
-            <div style={{ background:T.ghost, borderRadius:14, padding:16, marginBottom:16 }}>
-              <div style={{ fontSize:16, fontWeight:700, color:T.text }}>{foundCtr.name}</div>
-              <div style={{ fontSize:12, color:T.sub, marginTop:2 }}>{foundCtr.company}</div>
-              <Divider margin="10px 0"/>
-              {[["Khu vực",foundCtr.zone],["Công việc",foundCtr.task],["Induction",foundCtr.inducted?"✓ Đã hoàn thành":"⚠ Chưa hoàn thành"],["Permit",foundCtr.permit||"Chưa có PTW"]].map(([k,v])=>(
-                <div key={k} style={{ display:"flex", justifyContent:"space-between", padding:"6px 0" }}>
-                  <span style={{ fontSize:11, color:T.sub }}>{k}</span>
-                  <span style={{ fontSize:11, fontWeight:600, color:k==="Induction"?(foundCtr.inducted?T.green:T.red):T.text }}>{v}</span>
-                </div>
-              ))}
-            </div>
-            {!foundCtr.inducted && <AlertBox level="warn" msg="Nhà thầu chưa Induction HSE — Không được phép vào khu vực sản xuất"/>}
-            <div style={{ display:"flex", gap:10 }}>
-              <Btn onClick={()=>{setShowCheckin(false);setScanPhase("scan");}} outline color={T.sub} full>Hủy</Btn>
-              <Btn onClick={doCheckin} loading={checkinLoading} color={T.green} full disabled={!foundCtr.inducted}>✓ Xác nhận Check-in</Btn>
-            </div>
-          </div>
-        )}
-
-        {scanPhase==="done" && (
-          <div className="anim-pop" style={{ textAlign:"center", padding:"20px 0" }}>
-            <div style={{ fontSize:52, marginBottom:12 }}>🎉</div>
-            <Syne s={18} c={T.green} style={{ display:"block", marginBottom:6 }}>Check-in thành công!</Syne>
-            <div style={{ fontSize:12, color:T.sub, marginBottom:20 }}>{foundCtr?.name} · {new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}</div>
-            <Btn onClick={()=>{setShowCheckin(false);setScanPhase("scan");}} color={T.green} full>← Đóng</Btn>
-          </div>
-        )}
-      </Modal>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════
-// MODULE: INTERNAL SAFETY (Checklist + Incidents)
-// ═══════════════════════════════════════════════════════════════
-function SafetyModule({ checklists, setChecklists, incidents, setIncidents }: any) {
-  const [tab, setTab] = useState("checklist");
-  const [activeCheck, setActiveCheck] = useState(null);
-  const [answers, setAnswers] = useState({});
-  const [notes, setNotes] = useState({});
-  const [submitting, setSubmitting] = useState(false);
-  const [checkDone, setCheckDone] = useState(false);
-  // Incident form
-  const [incForm, setIncForm] = useState({ type:"near_miss", severity:"minor", area:"", desc:"", action:"", source:"internal" });
-  const [incLoading, setIncLoading] = useState(false);
-  const [incDone, setIncDone] = useState(false);
-
-  const avgPct = checklists.length ? (checklists.reduce((a,b)=>a+b.pass/b.total*100,0)/checklists.length).toFixed(1) : 0;
-  const totalFail = checklists.reduce((a,b)=>a+(b.total-b.pass),0);
-  const openInc = incidents.filter(i=>i.status==="open").length;
-
-  // Form tạo checklist mới
-  const [newClForm, setNewClForm] = useState({ area:"", shift:"Sáng", date:new Date().toISOString().slice(0,10), inspector:"" });
-  const [newClLoading, setNewClLoading] = useState(false);
-  const submitNewCl = () => {
-    if (!newClForm.area||!newClForm.inspector||!newClForm.date) return;
-    setNewClLoading(true);
-    setTimeout(()=>{
-      const id = `CL-${String(checklists.length+1).padStart(3,"0")}`;
-      const dateStr = new Date(newClForm.date).toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"});
-      setChecklists(prev=>[...prev,{ id, area:newClForm.area, date:dateStr, shift:newClForm.shift, total:CL_ITEMS.length, pass:0, done:false, inspector:newClForm.inspector, failItems:[] }]);
-      setNewClLoading(false);
-      setNewClForm(f=>({...f,area:"",inspector:""}));
-    },600);
-  };
-
-  const ZONES = ["Kho Hóa chất A","Kho Hóa chất B","HTXLNT","Phân xưởng NPK","Lò hơi","Văn phòng","Bãi CTNH"];
-
-  const submitCheck = () => {
-    setSubmitting(true);
-    const pass = Object.values(answers).filter(a=>a==="pass").length;
-    const failItems = CL_ITEMS.filter((_,i)=>answers[i]==="fail");
-    setTimeout(()=>{
-      setChecklists(prev=>prev.map(c=>c.id===activeCheck.id?{...c,done:true,pass,failItems}:c));
-      setSubmitting(false);
-      setCheckDone(true);
-    }, 800);
-  };
-
-  const submitInc = () => {
-    setIncLoading(true);
-    setTimeout(()=>{
-      const id = `INC-${String(incidents.length+1).padStart(3,"0")}`;
-      setIncidents(prev=>[{ id, time:new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}), date:new Date().toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit"}), ...incForm, reporter:"Phong Nguyen", status:"open" },...prev]);
-      setIncLoading(false);
-      setIncDone(true);
-      setIncForm({type:"near_miss",severity:"minor",area:"",desc:"",action:"",source:"internal"});
-      setTimeout(()=>setIncDone(false),3000);
-    }, 1000);
-  };
-
-  // Checklist doing
-  if (activeCheck && !checkDone) {
-    const progress = Object.keys(answers).length / CL_ITEMS.length;
-    const passCount = Object.values(answers).filter(a=>a==="pass").length;
-    const failCount = Object.values(answers).filter(a=>a==="fail").length;
-    return (
-      <div className="anim-fade">
-        <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"14px 18px", marginBottom:16 }}>
-          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-            <div>
-              <Syne s={14}>{activeCheck.area}</Syne>
-              <div style={{ fontSize:11, color:T.sub, marginTop:3, display:"flex", gap:10, alignItems:"center" }}>
-                <span>Ca {activeCheck.shift} · {activeCheck.date}</span>
-                <span style={{ display:"inline-flex", alignItems:"center", gap:5, color:T.green, fontWeight:600 }}>
-                  <span style={{ fontSize:13 }}>👤</span>
-                  {activeCheck.inspector}
-                </span>
-              </div>
-            </div>
-            <Btn small onClick={()=>{setActiveCheck(null);setAnswers({});setNotes({});setCheckDone(false);}} outline color={T.sub}>← Quay lại</Btn>
-          </div>
-          <ProgressBar val={Object.keys(answers).length} max={CL_ITEMS.length} color={failCount>0?T.amber:T.green} h={6}/>
-          <div style={{ display:"flex", gap:14, marginTop:8, fontSize:11 }}>
-            <span style={{ color:T.green }}>✓ {passCount} đạt</span>
-            {failCount>0&&<span style={{ color:T.red }}>✗ {failCount} không đạt</span>}
-            <span style={{ color:T.sub }}>{Object.keys(answers).length}/{CL_ITEMS.length} hạng mục</span>
-          </div>
-        </div>
-
-        <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:16 }}>
-          {CL_ITEMS.map((item,i)=>(
-            <div key={i} style={{ background:T.card, border:`1.5px solid ${answers[i]==="fail"?T.red+"55":answers[i]==="pass"?T.green+"33":T.border}`, borderRadius:12, padding:"14px 16px" }}>
-              <div style={{ fontSize:12, fontWeight:600, color:T.text, marginBottom:11 }}>
-                <Mono c={T.dim} s={10}>{String(i+1).padStart(2,"0")} </Mono>{item}
-              </div>
-              <div style={{ display:"flex", gap:8 }}>
-                <button onClick={()=>setAnswers(a=>({...a,[i]:"pass"}))} style={{ flex:1, background:answers[i]==="pass"?T.green:T.ghost, color:answers[i]==="pass"?"#fff":T.sub, border:`1.5px solid ${answers[i]==="pass"?T.green:T.border}`, borderRadius:9, padding:"9px", fontSize:12, fontWeight:700, fontFamily:"inherit", cursor:"pointer", transition:"all .12s" }}>✓ Đạt</button>
-                <button onClick={()=>setAnswers(a=>({...a,[i]:"fail"}))} style={{ flex:1, background:answers[i]==="fail"?T.red:T.ghost, color:answers[i]==="fail"?"#fff":T.sub, border:`1.5px solid ${answers[i]==="fail"?T.red:T.border}`, borderRadius:9, padding:"9px", fontSize:12, fontWeight:700, fontFamily:"inherit", cursor:"pointer", transition:"all .12s" }}>✗ Không đạt</button>
-                <button onClick={()=>setAnswers(a=>({...a,[i]:"na"}))} style={{ flex:0, background:answers[i]==="na"?T.sub:T.ghost, color:answers[i]==="na"?"#fff":T.dim, border:`1.5px solid ${answers[i]==="na"?T.sub:T.border}`, borderRadius:9, padding:"9px 11px", fontSize:11, fontWeight:700, fontFamily:"inherit", cursor:"pointer" }}>N/A</button>
-              </div>
-              {answers[i]==="fail" && (
-                <input placeholder="Mô tả sự cố và biện pháp khắc phục ngay..." value={notes[i]||""} onChange={e=>setNotes(n=>({...n,[i]:e.target.value}))} style={{ width:"100%", marginTop:8, background:T.bg, border:`1px solid ${T.red}33`, borderRadius:8, padding:"8px 11px", color:T.text, fontSize:11, outline:"none", fontFamily:"'Outfit',sans-serif" }} />
-              )}
-            </div>
-          ))}
-        </div>
-
-        <Btn onClick={submitCheck} loading={submitting} color={Object.keys(answers).length===CL_ITEMS.length?T.green:T.dim} full disabled={Object.keys(answers).length<CL_ITEMS.length}>
-          {Object.keys(answers).length<CL_ITEMS.length?`Còn ${CL_ITEMS.length-Object.keys(answers).length} hạng mục chưa đánh giá`:"✓ Nộp Checklist"}
-        </Btn>
-      </div>
-    );
-  }
-
-  if (checkDone) return (
-    <div className="anim-pop" style={{ textAlign:"center", padding:"40px 20px" }}>
-      <div style={{ fontSize:56, marginBottom:16 }}>✅</div>
-      <Syne s={20} c={T.green} style={{ display:"block", marginBottom:6 }}>Checklist hoàn thành!</Syne>
-      <div style={{ fontSize:13, color:T.sub, marginBottom:24 }}>{activeCheck.area} · {Object.values(answers).filter(a=>a==="pass").length}/{CL_ITEMS.length} hạng mục đạt</div>
-      <Btn onClick={()=>{setActiveCheck(null);setAnswers({});setNotes({});setCheckDone(false);}} color={T.green}>← Về danh sách</Btn>
-    </div>
-  );
-
-  return (
-    <div className="anim-fade">
-      <div style={{ display:"flex", gap:10, flexWrap:"wrap", marginBottom:16 }}>
-        <KPICard icon="✅" label="Tuân thủ TB" value={`${avgPct}%`} color={Number(avgPct)>=90?T.green:T.amber} sub="GRI 403-9"/>
-        <KPICard icon="❌" label="Hạng mục không đạt" value={totalFail} color={totalFail?T.amber:T.green} sub="Cần khắc phục"/>
-        <KPICard icon="🚨" label="Sự cố đang mở" value={openInc} color={openInc?T.red:T.green} sub="INC tháng 5"/>
-        <KPICard icon="📋" label="Checklist hoàn thành" value={`${checklists.filter(c=>c.done).length}/${checklists.length}`} color={T.blue}/>
-      </div>
-
-      <div style={{ display:"flex", gap:6, marginBottom:16, borderBottom:`1px solid ${T.border}`, paddingBottom:0 }}>
-        {[["checklist","✅ Checklist Nội Bộ"],["incidents","🚨 Sự Cố & Vi Phạm"]].map(([id,label])=>(
-          <button key={id} onClick={()=>setTab(id)} style={{ whiteSpace:"nowrap", flexShrink:0, background:"none", border:"none", borderBottom:tab===id?`2px solid ${T.green}`:"2px solid transparent", color:tab===id?T.green:T.sub, padding:"9px 16px", fontSize:12, fontWeight:tab===id?700:500, cursor:"pointer", fontFamily:"'Outfit',sans-serif" }}>{label}</button>
-        ))}
-      </div>
-
-      {tab==="checklist" && (
-        <div>
-          {/* Form tạo checklist mới */}
-          <div style={{ background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:"16px 18px", marginBottom:16 }}>
-            <div style={{ fontSize:12, fontWeight:700, color:T.text, marginBottom:14 }}>+ Tạo lịch kiểm tra mới</div>
-            <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 2fr 1fr", gap:10, alignItems:"flex-end" }}>
-              <Select label="Khu vực kiểm tra *" value={newClForm.area} onChange={e=>setNewClForm(f=>({...f,area:e.target.value}))} options={[{v:"",l:"-- Chọn khu vực --"},...["Kho hóa chất A","Kho hóa chất B","HTXLNT","Phân xưởng NPK","Lò hơi","Bãi CTNH","Trạm điện"].map(z=>({v:z,l:z}))]} />
-              <Select label="Ca *" value={newClForm.shift} onChange={e=>setNewClForm(f=>({...f,shift:e.target.value}))} options={["Sáng","Chiều","Tối"]} />
-              <Input label="Ngày *" type="date" value={newClForm.date} onChange={e=>setNewClForm(f=>({...f,date:e.target.value}))} />
-              <Input label="Người kiểm tra *" placeholder="Họ tên người thực hiện kiểm tra" value={newClForm.inspector} onChange={e=>setNewClForm(f=>({...f,inspector:e.target.value}))} />
-              <div style={{ paddingBottom:14 }}>
-                <Btn onClick={submitNewCl} loading={newClLoading} color={T.green} full disabled={!newClForm.area||!newClForm.inspector||!newClForm.date}>+ Tạo</Btn>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))", gap:12 }}>
-          {checklists.map(cl=>(
-            <div key={cl.id} style={{ background:T.card, border:`1px solid ${cl.done?T.green+"44":T.border}`, borderRadius:14, padding:"16px" }}>
-              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:10 }}>
-                <div><div style={{ fontSize:14, fontWeight:700, color:T.text }}>{cl.area}</div><div style={{ fontSize:11, color:T.sub, marginTop:2 }}>Ca {cl.shift} · {cl.date} · {cl.inspector}</div></div>
-                <StatusChip status={cl.done?"done":"pending"}/>
-              </div>
-              {cl.done && (
-                <>
-                  <ProgressBar val={cl.pass} max={cl.total} color={cl.pass===cl.total?T.green:T.amber} h={5}/>
-                  <div style={{ fontSize:11, color:T.sub, marginTop:5 }}>{cl.pass}/{cl.total} hạng mục đạt · {cl.failItems?.length||0} cần khắc phục</div>
-                  {cl.failItems?.length>0 && (
-                    <div style={{ marginTop:8 }}>
-                      {cl.failItems.map((f,i)=><div key={i} style={{ fontSize:10, color:T.red, padding:"3px 0" }}>• {f}</div>)}
-                    </div>
-                  )}
-                </>
-              )}
-              {!cl.done && <Btn onClick={()=>setActiveCheck(cl)} color={T.green} full style={{ marginTop:4 }}>▶ Bắt đầu kiểm tra</Btn>}
-            </div>
-          ))}
-          </div>
-        </div>
-      )}
-
-      {tab==="incidents" && (
-        <div>
-          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20, marginBottom:20 }}>
-            <div>
-              <SectionHeader title="Báo cáo sự cố mới" />
-              {incDone && <AlertBox level="ok" msg="✓ Sự cố đã được báo cáo và gửi thông báo cho HSE Manager"/>}
-              <Select label="Nguồn sự cố" value={incForm.source} onChange={e=>setIncForm(f=>({...f,source:e.target.value}))} options={[{v:"internal",l:"Nội bộ — Nhân viên công ty"},{v:"contractor",l:"Nhà thầu — Bên ngoài"}]} />
-              <Select label="Loại sự cố" value={incForm.type} onChange={e=>setIncForm(f=>({...f,type:e.target.value}))} options={[{v:"near_miss",l:"Near Miss — Gần sự cố"},{v:"violation",l:"Vi phạm an toàn"},{v:"injury",l:"Chấn thương"},{v:"spill",l:"Tràn đổ hóa chất"},{v:"fire",l:"Cháy / Nổ"}]} />
-              <Select label="Mức độ" value={incForm.severity} onChange={e=>setIncForm(f=>({...f,severity:e.target.value}))} options={[{v:"minor",l:"Nhẹ"},{v:"moderate",l:"Trung bình"},{v:"major",l:"Nghiêm trọng"},{v:"critical",l:"Khẩn cấp"}]} />
-              <Select label="Khu vực" value={incForm.area} onChange={e=>setIncForm(f=>({...f,area:e.target.value}))} options={[{v:"",l:"-- Chọn khu vực --"},...ZONES.map(z=>({v:z,l:z}))]} />
-              <Input label="Mô tả chi tiết *" placeholder="Mô tả chính xác những gì xảy ra..." value={incForm.desc} onChange={e=>setIncForm(f=>({...f,desc:e.target.value}))} multiline />
-              <Input label="Hành động khắc phục ngay" placeholder="Biện pháp đã/cần thực hiện ngay..." value={incForm.action} onChange={e=>setIncForm(f=>({...f,action:e.target.value}))} multiline />
-              {incForm.severity==="critical" && <AlertBox level="err" msg="🆘 KHẨN CẤP — Liên hệ ngay HSE Manager và gọi 115 nếu có thương tích!"/>}
-              <Btn onClick={submitInc} loading={incLoading} color={T.red} full disabled={!incForm.area||!incForm.desc}>🚨 Gửi báo cáo sự cố</Btn>
-            </div>
-
-            <div>
-              <SectionHeader title="Lịch sử sự cố" sub={`${incidents.length} sự cố · ${openInc} đang mở`}/>
-              {incidents.map(inc=>(
-                <div key={inc.id} style={{ background:T.card, border:`1px solid ${inc.status==="open"?T.red+"33":T.border}`, borderRadius:12, padding:"13px 15px", marginBottom:10 }}>
-                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:7 }}>
-                    <Mono c={T.dim}>{inc.id}</Mono>
-                    <div style={{ display:"flex", gap:5 }}>
-                      <TypePill type={inc.type}/><SevPill sev={inc.severity}/>
-                      <Pill label={inc.source==="contractor"?"Nhà thầu":"Nội bộ"} color={inc.source==="contractor"?T.orange:T.blue} size={9}/>
-                    </div>
-                  </div>
-                  <div style={{ fontSize:12, fontWeight:600, color:T.text, marginBottom:3 }}>📍 {inc.area}</div>
-                  <div style={{ fontSize:11, color:T.sub, marginBottom:7 }}>{inc.desc}</div>
-                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-                    <span style={{ fontSize:10, color:T.dim }}>{inc.time} · {inc.date} · {inc.reporter}</span>
-                    <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-                      <StatusChip status={inc.status}/>
-                      {inc.status==="open" && <Btn small onClick={()=>setIncidents(prev=>prev.map(i=>i.id===inc.id?{...i,status:"closed"}:i))} color={T.green} variant="ghost">Đóng</Btn>}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════
-// MODULE: WASTEWATER (compact)
-// ═══════════════════════════════════════════════════════════════
-// ═══════════════════════════════════════════════════════════════
-// MODULE: GRI REPORT
-// ═══════════════════════════════════════════════════════════════
-// ═══════════════════════════════════════════════════════════════
-// MAIN APP
-// ═══════════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════════
 // MODULE: LAN TRUYỀN KHÍ THẢI — MÔ HÌNH GAUSS
 // ═══════════════════════════════════════════════════════════════
@@ -1990,7 +1222,7 @@ function FacilityModule() {
 const FORM_STORE = "hse-isoforms-v1";
 const fmtCell = (f, v) => f?.type==="check" ? (v ? "✓" : "—") : f?.type==="date" && v ? fmtDateVi(v) : (v ?? "");
 
-function DigitalForm({ def, records, setRecords }: any) {
+function DigitalForm({ def, records, onSave, onDelete, field }: any) {
   const blank = () => Object.fromEntries(def.fields.map(f=>[f.k, f.type==="check" ? false : f.k==="date" ? new Date().toISOString().slice(0,10) : ""]));
   const [rec, setRec] = useState(blank);
   const [editIdx, setEditIdx] = useState(null);
@@ -2000,12 +1232,13 @@ function DigitalForm({ def, records, setRecords }: any) {
   const missing = def.fields.filter(f=>f.required && (rec[f.k]===""||rec[f.k]==null)).map(f=>f.label);
   const save = () => {
     if (missing.length) return;
-    const r = { ...rec, _ts: Date.now() };
-    setRecords(list => editIdx==null ? [r, ...list] : list.map((x,i)=>i===editIdx ? r : x));
+    const { _r, _ts, ...clean } = rec;
+    onSave({ ...clean, form: def.code }, editIdx);
     setRec(blank()); setEditIdx(null);
   };
   const tsv = () => [def.fields.map(f=>f.label), ...records.map(r=>def.fields.map(f=>String(fmtCell(f, r[f.k])).replace(/\s+/g," ")))].map(r=>r.join("\t")).join("\n");
   const copy = async () => { try { await navigator.clipboard.writeText(tsv()); setCopied(true); setTimeout(()=>setCopied(false), 2000); } catch(e) {} };
+  const mayEdit = r => !!r._r && field.can("form") && (field.boss || r._r.created_by===field.uid);
   const recWarn = r => def.fields.some(f=>f.warn?.(r[f.k], r));
   const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16, minWidth:0 };
 
@@ -2036,14 +1269,14 @@ function DigitalForm({ def, records, setRecords }: any) {
         </div>
         {warns.length>0 && <div style={{ marginTop:12 }}><AlertBox level="warn" compact msg={`${warns.length} giá trị bất thường — ghi rõ biện pháp xử lý ở ô sự cố; báo Cán bộ phụ trách Môi trường.`}/></div>}
         <div style={{ display:"flex", gap:8, marginTop:12, alignItems:"center", flexWrap:"wrap" }}>
-          <Btn small color={T.green} onClick={save} disabled={missing.length>0}>{editIdx==null ? "Lưu bản ghi" : "Cập nhật bản ghi"}</Btn>
+          <Btn small color={T.green} onClick={save} disabled={missing.length>0 || !field.can("form")}>{editIdx==null ? "Lưu bản ghi" : "Cập nhật bản ghi"}</Btn>
           {editIdx!=null && <Btn small outline color={T.sub} onClick={()=>{ setRec(blank()); setEditIdx(null); }}>Hủy sửa</Btn>}
           {missing.length>0 && <span style={{ fontSize:10, color:T.dim }}>Còn thiếu: {missing.join(", ")}</span>}
         </div>
       </div>
 
       <div style={{ ...card, flex:"999 1 480px" }}>
-        <SectionHeader title={`Sổ ghi — ${records.length} bản ghi`} sub="Lưu trên trình duyệt này · bấm một dòng để sửa · ⚠ = có giá trị bất thường"
+        <SectionHeader title={`Sổ ghi — ${records.length} bản ghi`} sub="Sổ chung của nhà máy · bấm một dòng để sửa · ⚠ = có giá trị bất thường"
           action={records.length>0 && <Btn small outline color={T.cyan} onClick={copy}>{copied?"✓ Đã chép":"Chép sổ (Excel)"}</Btn>}/>
         {records.length===0 ? <div style={{ padding:"30px 0", textAlign:"center", fontSize:12, color:T.dim }}>Chưa có bản ghi. Điền phiếu bên trái và bấm "Lưu bản ghi".</div> : (
           <div style={{ overflowX:"auto", maxHeight:520, overflowY:"auto" }}>
@@ -2051,10 +1284,10 @@ function DigitalForm({ def, records, setRecords }: any) {
               <thead><tr>{["", ...def.listCols.map(k=>def.fields.find(f=>f.k===k)?.label), ""].map((h,i)=>(
                 <th key={i} style={{ position:"sticky", top:0, background:T.card, textAlign:"left", padding:"6px 8px", color:T.dim, fontSize:9.5, textTransform:"uppercase", letterSpacing:".4px", borderBottom:`1px solid ${T.border}` }}>{h}</th>))}</tr></thead>
               <tbody>{records.map((r,i)=>(
-                <tr key={r._ts||i} onClick={()=>{ setRec({ ...blank(), ...r }); setEditIdx(i); }} style={{ cursor:"pointer", background:editIdx===i?`${T.green}10`:"transparent" }}>
+                <tr key={r._r?.id||r._ts||i} onClick={()=>{ if (!mayEdit(r)) return; setRec({ ...blank(), ...r }); setEditIdx(r); }} style={{ cursor:mayEdit(r)?"pointer":"default", background:r._r&&editIdx?._r.id===r._r.id?`${T.green}10`:"transparent" }}>
                   <td style={{ padding:"6px 8px", color:T.amber }}>{recWarn(r)?"⚠":""}</td>
                   {def.listCols.map(k=>{ const f = def.fields.find(x=>x.k===k); const v = String(fmtCell(f, r[k])); return <td key={k} style={{ padding:"6px 8px", color:T.text, maxWidth:260, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }} title={v}>{v}</td>; })}
-                  <td style={{ padding:"6px 8px" }}><button onClick={e=>{ e.stopPropagation(); setRecords(list=>list.filter((_,j)=>j!==i)); if (editIdx===i) { setEditIdx(null); setRec(blank()); } }} style={{ background:"none", border:"none", color:T.dim, cursor:"pointer", fontSize:13 }} aria-label="Xóa bản ghi">×</button></td>
+                  <td style={{ padding:"6px 8px" }}>{r._r && (field.boss || field.store.direct) && <button onClick={e=>{ e.stopPropagation(); onDelete(r); }} style={{ background:"none", border:"none", color:T.dim, cursor:"pointer", fontSize:13 }} aria-label="Xóa bản ghi">×</button>}</td>
                 </tr>))}</tbody>
             </table>
           </div>)}
@@ -2065,12 +1298,17 @@ function DigitalForm({ def, records, setRecords }: any) {
 
 function IsoFormsModule() {
   const [view, setView] = useState(FORMS[0].code);
-  const [store, setStore] = useState(()=>{
-    let s = {}; try { s = JSON.parse(localStorage.getItem(FORM_STORE)||"{}"); } catch(e) {}
-    for (const f of FORMS) if (!s[f.code] && f.seed) s[f.code] = f.seed.map((r,i)=>({ ...r, _ts:i+1 }));
-    return s;
-  });
-  useEffect(()=>{ try { localStorage.setItem(FORM_STORE, JSON.stringify(store)); } catch(e) {} }, [store]);
+  const field = useField(); const recs = useRecs();
+  const store = useMemo(()=>{
+    const m = {}; for (const f of FORMS) m[f.code] = [];
+    for (const r of recs) if (r.kind==="form" && m[r.data.form]) m[r.data.form].push({ ...r.data, _r:r });
+    for (const f of FORMS) if (f.seed) m[f.code].push(...f.seed.map((r,i)=>({ ...r, _ts:i+1 })));
+    return m;
+  }, [recs]);
+  const [old, setOld] = useState(()=>{ try { const s = JSON.parse(localStorage.getItem(FORM_STORE)||"{}"); return Object.entries(s).flatMap(([form,rs])=>(rs as any[]).filter(r=>r._ts>1e6).map(({ _ts, ...r })=>({ ...r, form }))); } catch(e) { return []; } });
+  const importOld = async () => { for (const r of old) await field.store.save({ kind:"form", status:"done", data:r }); try { localStorage.setItem(FORM_STORE+"-done", localStorage.getItem(FORM_STORE)); localStorage.removeItem(FORM_STORE); } catch(e) {} setOld([]); };
+  const saveForm = (rec, orig) => field.store.save({ id:orig?._r.id, kind:"form", status:"done", data:rec });
+  const delForm = async r => { const why = prompt("Lý do xóa (được lưu trong nhật ký):"); if (why?.trim()) await field.store.remove(r._r, why.trim()); };
   const def = FORMS.find(f=>f.code===view);
   const card = { background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:16, minWidth:0 };
   const tabs = [...FORMS.map(f=>({ id:f.code, label:f.code, n:(store[f.code]||[]).length })), { id:"catalog", label:"Danh mục tài liệu & biểu mẫu" }, { id:"gaps", label:"Tồn tại có chế tài" }];
@@ -2078,6 +1316,8 @@ function IsoFormsModule() {
 
   return (
     <div className="anim-fade" style={{ display:"flex", flexDirection:"column", gap:14 }}>
+      <SyncBar/>
+      {old.length>0 && field.can("form") && <div><AlertBox level="warn" compact msg={`Máy này còn ${old.length} bản ghi lưu theo cách cũ, chưa có trong sổ chung.`}/><Btn small onClick={importOld}>Đưa vào sổ chung</Btn></div>}
       <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
         {tabs.map(t=>(
           <button key={t.id} onClick={()=>setView(t.id)} style={{ padding:"7px 12px", borderRadius:9, cursor:"pointer", fontFamily:"inherit", fontSize:11, fontWeight:700,
@@ -2086,7 +1326,7 @@ function IsoFormsModule() {
           </button>))}
       </div>
 
-      {def && <DigitalForm def={def} records={store[def.code]||[]} setRecords={fn=>setStore(s=>({ ...s, [def.code]: typeof fn==="function" ? fn(s[def.code]||[]) : fn }))}/>}
+      {def && <DigitalForm def={def} records={store[def.code]||[]} onSave={saveForm} onDelete={delForm} field={field}/>}
 
       {view==="catalog" && <>
         <div style={card}>
@@ -2122,49 +1362,63 @@ function IsoFormsModule() {
 }
 
 const NAV_GROUPS = [
-  {
-    group:"🌍 Môi Trường",
-    items:[
-      { id:"dashboard", icon:"⬛", label:"Dashboard Tổng hợp" },
-      { id:"facility",  icon:"🏭", label:"Hồ Sơ Nhà Máy" },
-      { id:"chemicals",  icon:"🧪", label:"Hóa Chất" },
-      { id:"wastewater", icon:"🌊", label:"Nước Thải" },
-      { id:"dispersion", icon:"💨", label:"Lan Truyền Khí Thải" },
-      { id:"gpmt01",     icon:"📑", label:"GPMT Nguồn 01 — Lò Hơi" },
-      { id:"sim3d",       icon:"🎮", label:"Mô Phỏng 3D Nhà Máy" },
-      { id:"wwsim",       icon:"💧", label:"Mô Phỏng Dòng Nước Thải" },
-      { id:"dcsplant",   icon:"🖥", label:"Màn Hình DCS Dây Chuyền" },
-      { id:"dcs",        icon:"🖥", label:"Màn Hình DCS Nước Thải" },
-      { id:"dcsgas",     icon:"🖥", label:"Màn Hình DCS Khí Thải" },
-      { id:"lowsrc",     icon:"🏭", label:"Nguồn Thấp · Đường · Mặt" },
-      { id:"energy",     icon:"⚡", label:"Năng Lượng" },
-      { id:"ghg",        icon:"🌫", label:"Kiểm Kê Khí Nhà Kính" },
-      { id:"fees",       icon:"🧾", label:"Phí BVMT Khí & Nước Thải" },
-      { id:"epr",        icon:"♻", label:"EPR Bao Bì · Đóng Quỹ" },
-      { id:"prod",       icon:"📊", label:"Sản Xuất · Ca Chạy 2026" },
-      { id:"bvmt",       icon:"📝", label:"Báo Cáo BVMT 2024–2025" },
-      { id:"ktmt",       icon:"🔎", label:"Kiểm Toán Môi Trường" },
-      { id:"collect",    icon:"📡", label:"Nhập Liệu · IoT" },
-      { id:"docs",       icon:"📚", label:"Văn Bản · Quy Định" },
-      { id:"waste",      icon:"🗑", label:"Chất Thải" },
-      { id:"isoforms",   icon:"📋", label:"Biểu Mẫu ISO 14001" },
-      { id:"gri",        icon:"📄", label:"Báo Cáo GRI" },
-    ]
-  },
-  {
-    group:"🛡 An Toàn & Kiểm Soát",
-    items:[
-      { id:"contractors", icon:"👷", label:"Quản Lý Nhà Thầu", badge:"ctrnew" },
-      { id:"safety",      icon:"✅", label:"Kiểm Soát Nội Bộ", badge:"clpending" },
-      { id:"incidents",   icon:"🚨", label:"Sự Cố & Vi Phạm", badge:"incopen" },
-      { id:"training",    icon:"🎓", label:"Huấn Luyện ATVSLĐ" },
-    ]
-  }
+  { group:"Hiện trường", items:[
+    { id:"today",       icon:"📌", label:"Việc Hôm Nay" },
+    { id:"incidents",   icon:"🚨", label:"Sự Cố & Khắc Phục", badge:"incopen" },
+    { id:"safety",      icon:"✅", label:"Kiểm Tra Hiện Trường", badge:"actover" },
+    { id:"isoforms",    icon:"📋", label:"Nhật Ký Ca · Biểu Mẫu" },
+  ] },
+  { group:"An toàn · An ninh · PCCC", items:[
+    { id:"ptw",         icon:"📝", label:"Giấy Phép Làm Việc", badge:"ptwwait" },
+    { id:"gate",        icon:"🚪", label:"Cổng & Tuần Tra" },
+    { id:"contractors", icon:"👷", label:"Hồ Sơ Nhà Thầu" },
+    { id:"pccc",        icon:"🧯", label:"PCCC: Thiết Bị, Diễn Tập", badge:"fire" },
+    { id:"training",    icon:"🎓", label:"Huấn Luyện ATVSLĐ" },
+  ] },
+  { group:"Môi trường", items:[
+    { id:"dashboard", icon:"⬛", label:"Dashboard Tổng hợp" },
+    { id:"facility",  icon:"🏭", label:"Hồ Sơ Nhà Máy" },
+    { id:"collect",    icon:"📡", label:"Nhập Liệu · IoT" },
+    { id:"wastewater", icon:"🌊", label:"Nước Thải" },
+    { id:"waste",      icon:"🗑", label:"Chất Thải" },
+    { id:"chemicals",  icon:"🧪", label:"Hóa Chất" },
+    { id:"energy",     icon:"⚡", label:"Năng Lượng" },
+    { id:"prod",       icon:"📊", label:"Sản Xuất · Ca Chạy 2026" },
+  ] },
+  { group:"Báo cáo · Pháp lý", items:[
+    { id:"bvmt",       icon:"📝", label:"Báo Cáo BVMT 2024–2025" },
+    { id:"ghg",        icon:"🌫", label:"Kiểm Kê Khí Nhà Kính" },
+    { id:"fees",       icon:"🧾", label:"Phí BVMT Khí & Nước Thải" },
+    { id:"epr",        icon:"♻", label:"EPR Bao Bì · Đóng Quỹ" },
+    { id:"ktmt",       icon:"🔎", label:"Kiểm Toán Môi Trường" },
+    { id:"docs",       icon:"📚", label:"Văn Bản · Quy Định" },
+    { id:"gri",        icon:"📄", label:"Báo Cáo GRI" },
+  ] },
+  { group:"Mô hình · Mô phỏng", items:[
+    { id:"dispersion", icon:"💨", label:"Lan Truyền Khí Thải" },
+    { id:"gpmt01",     icon:"📑", label:"GPMT Nguồn 01 — Lò Hơi" },
+    { id:"lowsrc",     icon:"🏭", label:"Nguồn Thấp · Đường · Mặt" },
+    { id:"sim3d",       icon:"🎮", label:"Mô Phỏng 3D Nhà Máy" },
+    { id:"wwsim",       icon:"💧", label:"Mô Phỏng Dòng Nước Thải" },
+    { id:"dcsplant",   icon:"🖥", label:"Mô Phỏng DCS Dây Chuyền" },
+    { id:"dcs",        icon:"🖥", label:"Mô Phỏng DCS Nước Thải" },
+    { id:"dcsgas",     icon:"🖥", label:"Mô Phỏng DCS Khí Thải" },
+  ] },
 ];
+const FIELD_TABS = ["today","incidents","safety","ptw","gate","contractors","pccc"];
+const GUARD_TABS = ["today","incidents","ptw","gate","contractors"];
+const OPEN_TABS = ["wallet","induction","admin"];           // dùng được khi chưa được cấp vai trò (khách, nhà thầu làm huấn luyện)
 
-// Minimal stubs
+function NoRole({ setActive, guard }: any) {
+  return <div style={{ maxWidth:520, margin:"30px auto", background:T.card, border:`1px solid ${T.border}`, borderRadius:14, padding:22 }}>
+    <Syne s={16} style={{ display:"block", marginBottom:10 }}>{guard ? "Mục này không dành cho vai trò Bảo vệ" : "Tài khoản chưa được cấp vai trò"}</Syne>
+    <div style={{ fontSize:14, color:T.sub, lineHeight:1.7, marginBottom:16 }}>{guard ? "Liên hệ quản trị nếu bạn cần xem mục này." : "Nhân viên nhà máy: báo quản trị cấp vai trò cho email bạn vừa đăng ký, rồi tải lại trang. Khách và nhà thầu: làm huấn luyện an toàn trước khi vào nhà máy."}</div>
+    {!guard && <Btn onClick={()=>setActive("induction")}>Làm huấn luyện 15 phút</Btn>}
+  </div>;
+}
+
 export default function App() {
-  return <AuthProvider><AuthGate><AppInner/></AuthGate></AuthProvider>;
+  return <AuthProvider><AuthGate><FieldProvider><AppInner/></FieldProvider></AuthGate></AuthProvider>;
 }
 
 function useIsMobile(bp = 820) {
@@ -2181,37 +1435,41 @@ function useIsMobile(bp = 820) {
 
 function AppInner() {
   const auth = useAuth();
+  const field = useField();
+  const recs = useRecs();
   const isMobile = useIsMobile();
   const [drawer, setDrawer] = useState(false);
-  const stateRef = useRef({ drawer:false, active:"dashboard" });
+  const stateRef = useRef({ drawer:false, active:"today" });
   useEffect(() => { stateRef.current = { drawer, active }; });
   useEffect(() => {
     let off = () => {}; let alive = true;
     initNative({
-      onBack: () => { const st = stateRef.current; if (st.drawer) { setDrawer(false); return true; } if (st.active !== "dashboard") { setActive("dashboard"); return true; } return false; },
+      onBack: () => { const st = stateRef.current; if (st.drawer) { setDrawer(false); return true; } if (st.active !== "today") { setActive("today"); return true; } return false; },
       onDeepLink: async url => { try { const ok = await auth.api?.handleDeepLink?.(url); if (ok) auth.reload(); } catch (e) {} },
     }).then(f => { if (alive) off = f; else f(); });
     return () => { alive = false; off(); };
   }, []);
   useEffect(() => { try { if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.Capacitor) navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch (e) {} }, []);
-  const [active, setActive] = useState("dashboard");
-  const empty = isEmptyStart();
-  const [contractors, setContractors] = usePersisted("hse-ops-contractors-v1", () => (empty ? [] : initContractors));
-  const [incidents, setIncidents] = usePersisted("hse-ops-incidents-v1", () => (empty ? [] : initIncidents));
-  const [checklists, setChecklists] = usePersisted("hse-ops-checklists-v1", () => (empty ? [] : initChecklists));
-  const [ptw, setPTW] = usePersisted("hse-ops-ptw-v1", () => (empty ? [] : initPTW));
+  const [active, setActive] = useState(() => { try { return new URLSearchParams(location.search).get("pc") ? "pccc" : "today"; } catch(e) { return "today"; } });
+  const { contractors, incidents, checklists, ptw } = useMemo(() => legacy(recs, localDT().slice(0,10)), [recs]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sc = isMobile ? false : sidebarCollapsed;
   useEffect(() => { setDrawer(false); }, [active, isMobile]);
 
   // Live badges
+  const day = localDT().slice(0,10);
   const badges = {
-    ctrnew: contractors.filter(c=>c.status==="pending").length,
-    clpending: checklists.filter(c=>!c.done).length,
-    incopen: incidents.filter(i=>i.status==="open").length,
+    incopen: recs.filter(r=>r.kind==="incident"&&r.status!=="closed").length,
+    actover: recs.filter(r=>r.kind==="action"&&r.status==="open"&&r.data.due<day).length,
+    ptwwait: recs.filter(r=>r.kind==="ptw"&&r.status==="requested").length,
+    fire: recs.filter(r=>r.kind==="fireasset"&&r.status==="fault").length,
   };
+  const allowed = id => OPEN_TABS.includes(id) || (field.role==="guard" ? GUARD_TABS.includes(id) : !!field.role) || !!auth.service(id);
+  const doSignOut = () => signOutSafely(auth.api, field.store, auth.reload);
 
   const renderRaw = () => {
+    if (!allowed(active)) return <NoRole setActive={setActive} guard={field.role==="guard"}/>;
+    if (FIELD_TABS.includes(active)) return <FieldModule view={active} setActive={setActive}/>;
     switch(active) {
       case "dashboard":   return <DashboardModule contractors={contractors} incidents={incidents} checklists={checklists} ptw={ptw} setActive={setActive}/>;
       case "chemicals":   return <ChemModule/>;
@@ -2242,18 +1500,15 @@ function AppInner() {
       case "waste":       return <WasteModule/>;
       case "gri":         return <GRIModule incidents={incidents} checklists={checklists}/>;
       case "backup":      return <BackupModule/>;
-      case "contractors": return <ContractorModule contractors={contractors} setContractors={setContractors} ptw={ptw} setPTW={setPTW}/>;
-      case "safety":      return <SafetyModule checklists={checklists} setChecklists={setChecklists} incidents={incidents} setIncidents={setIncidents}/>;
-      case "incidents":   return <SafetyModule checklists={checklists} setChecklists={setChecklists} incidents={incidents} setIncidents={setIncidents}/>;
       default:            return <DashboardModule contractors={contractors} incidents={incidents} checklists={checklists} ptw={ptw} setActive={setActive}/>;
     }
   };
 
-  const render = () => <ErrorBoundary key={active}><Suspense fallback={<div role="status" style={{ padding:40, textAlign:"center", color:T.sub }}>Đang tải mô-đun…</div>}><PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate></Suspense></ErrorBoundary>;
+  const render = () => !field.ready ? <div role="status" style={{ padding:40, textAlign:"center", color:T.sub }}>Đang mở sổ ghi…</div> : <ErrorBoundary key={active+"|"+(FIELD_TABS.includes(active)?0:field.docRev)}><Suspense fallback={<div role="status" style={{ padding:40, textAlign:"center", color:T.sub }}>Đang tải mô-đun…</div>}><PaidGate id={active} setActive={setActive}>{renderRaw()}</PaidGate></Suspense></ErrorBoundary>;
 
-  const navGroups = [...NAV_GROUPS, { group:"👤 Tài Khoản", items:[
-    { id:"backup", icon:"💾", label:"Sao lưu dữ liệu" },
-    ...(hidePurchases() ? [] : [{ id:"wallet", icon:"💳", label:"Ví Credit & Nạp Tiền" }]),
+  const navGroups = [...NAV_GROUPS.map(g=>({ ...g, items:g.items.filter(i=>allowed(i.id)) })).filter(g=>g.items.length), { group:"Tài khoản", items:[
+    ...(allowed("backup") ? [{ id:"backup", icon:"💾", label:"Sao lưu dữ liệu" }] : []),
+    ...(hidePurchases() || (field.role && !demoMode()) ? [] : [{ id:"wallet", icon:"💳", label:"Ví Credit & Nạp Tiền" }]),
     { id:"induction", icon:"🦺", label:"Huấn Luyện Vào Nhà Máy (15 phút)" },
     ...(auth.me?.is_admin ? [{ id:"admin", icon:"🛠", label:"Quản Trị" }] : []),
   ] }];
@@ -2294,7 +1549,7 @@ function AppInner() {
                 <div style={{ fontSize:9, fontWeight:700, color:T.dim, textTransform:"uppercase", letterSpacing:".8px", padding:"4px 8px 6px" }}>{grp.group}</div>
               )}
               {grp.items.map(item=>{
-                const isActive = active===item.id || (item.id==="safety"&&active==="incidents");
+                const isActive = active===item.id;
                 const badgeCount = item.badge ? badges[item.badge] : 0;
                 return (
                   <button key={item.id} onClick={()=>{ setActive(item.id); setDrawer(false); }} style={{
@@ -2312,7 +1567,7 @@ function AppInner() {
                   }}>
                     <span style={{ fontSize:15, flexShrink:0 }}>{item.icon}</span>
                     {!sc && <span style={{ flex:1, overflow:"hidden", whiteSpace:"nowrap" }}>{item.label}</span>}
-                    {!sc && auth.service(item.id) && !auth.hasPass(item.id) && <span title="Dùng credit" style={{ fontSize:10 }}>💎</span>}
+                    {!sc && !field.role && auth.service(item.id) && !auth.hasPass(item.id) && <span title="Dùng credit" style={{ fontSize:10 }}>💎</span>}
                     {!sc && badgeCount>0 && (
                       <span style={{ background:T.red, color:"#fff", fontSize:9, fontWeight:800, padding:"1px 6px", borderRadius:10, flexShrink:0 }}>{badgeCount}</span>
                     )}
@@ -2331,7 +1586,7 @@ function AppInner() {
           {isMobile ? (
             <div style={{ display:"flex", gap:8 }}>
               <button onClick={()=>setDrawer(false)} style={{ flex:1, minHeight:44, background:T.ghost, border:`1px solid ${T.border}`, borderRadius:9, color:T.sub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Đóng</button>
-              <button onClick={async()=>{ await auth.api.signOut(); auth.reload(); }} style={{ flex:1, minHeight:44, background:"transparent", border:`1px solid ${T.border}`, borderRadius:9, color:T.sub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Đăng xuất</button>
+              <button onClick={doSignOut} style={{ flex:1, minHeight:44, background:"transparent", border:`1px solid ${T.border}`, borderRadius:9, color:T.sub, fontSize:12, cursor:"pointer", fontFamily:"inherit" }}>Đăng xuất</button>
             </div>
           ) : (
           <button onClick={()=>setSidebarCollapsed(s=>!s)} style={{ width:"100%", background:T.ghost, border:`1px solid ${T.border}`, borderRadius:9, padding:"7px", cursor:"pointer", color:T.sub, fontSize:11, fontFamily:"inherit", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
@@ -2340,7 +1595,6 @@ function AppInner() {
           )}
           {!sc && (
             <div style={{ marginTop:10, fontSize:9, color:T.dim, paddingLeft:4, lineHeight:1.8, fontFamily:"'DM Mono',monospace" }}>
-              <div>ISO 14001:2015 ✓</div>
               <div>QCVN 40:2011/A</div>
               <div>GRI Standards 2021</div>
               <div style={{ color:T.border, marginTop:4 }}>v2.0 · {time}</div>
@@ -2366,9 +1620,9 @@ function AppInner() {
             ))}
             {!isMobile && <div style={{ width:1, height:20, background:T.border, margin:"0 4px" }}/>}
             {!isMobile && <div style={{ fontSize:10, color:T.sub, fontFamily:"'DM Mono',monospace" }}>{time}</div>}
-            {!hidePurchases() && <button onClick={()=>setActive("wallet")} title="Ví credit" aria-label="Ví credit" style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:16, padding:isMobile?"10px 10px":"4px 10px", minHeight:isMobile?44:undefined, color:T.green, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"'DM Mono',monospace" }}>💳 {auth.me?.balance ?? 0}{isMobile?"":" credit"}</button>}
+            {!hidePurchases() && !field.role && <button onClick={()=>setActive("wallet")} title="Ví credit" aria-label="Ví credit" style={{ background:T.ghost, border:`1px solid ${T.border}`, borderRadius:16, padding:isMobile?"10px 10px":"4px 10px", minHeight:isMobile?44:undefined, color:T.green, fontSize:11, fontWeight:700, cursor:"pointer", fontFamily:"'DM Mono',monospace" }}>💳 {auth.me?.balance ?? 0}{isMobile?"":" credit"}</button>}
             {!isMobile && <div title={auth.me?.email} style={{ width:30, height:30, borderRadius:"50%", background:G.green, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:700, color:"#04120d" }}>{(auth.me?.profile?.full_name || auth.me?.email || "?").slice(0,1).toUpperCase()}</div>}
-            {!isMobile && <button onClick={async()=>{ await auth.api.signOut(); auth.reload(); }} style={{ background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"4px 9px", color:T.sub, fontSize:11, cursor:"pointer" }}>Đăng xuất</button>}
+            {!isMobile && <button onClick={doSignOut} style={{ background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"4px 9px", color:T.sub, fontSize:11, cursor:"pointer" }}>Đăng xuất</button>}
           </div>
         </header>
 
@@ -2378,8 +1632,8 @@ function AppInner() {
         </main>
         {isMobile && (
           <nav aria-label="Điều hướng nhanh" style={{ position:"fixed", left:0, right:0, bottom:0, zIndex:50, display:"flex", background:T.surface, borderTop:`1px solid ${T.border}`, paddingBottom:"env(safe-area-inset-bottom)" }}>
-            {[{id:"dashboard",icon:"⬛",label:"Tổng quan"},{id:"collect",icon:"📡",label:"Nhập liệu"},{id:"waste",icon:"🗑",label:"Chất thải"},{id:"incidents",icon:"🚨",label:"Sự cố",badge:badges.incopen}].map(t=>{
-              const on = active===t.id || (t.id==="incidents"&&active==="safety");
+            {[{id:"today",icon:"📌",label:"Hôm nay"},{id:"safety",icon:"✅",label:"Kiểm tra",badge:badges.actover},{id:"incidents",icon:"🚨",label:"Sự cố",badge:badges.incopen},{id:"gate",icon:"🚪",label:"Cổng"},{id:"ptw",icon:"📝",label:"Giấy phép",badge:badges.ptwwait}].filter(t=>allowed(t.id)).slice(0,4).map(t=>{
+              const on = active===t.id;
               return <button key={t.id} onClick={()=>setActive(t.id)} aria-label={t.label} aria-current={on?"page":undefined} style={{ flex:1, minHeight:56, background:"transparent", border:"none", color:on?T.green:T.sub, fontSize:10, fontFamily:"'Outfit',sans-serif", fontWeight:on?700:500, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2, position:"relative" }}>
                 <span style={{ fontSize:19 }}>{t.icon}</span>{t.label}
                 {t.badge>0 && <span style={{ position:"absolute", top:6, left:"56%", background:T.red, color:"#fff", fontSize:9, fontWeight:800, padding:"0 5px", borderRadius:9 }}>{t.badge}</span>}

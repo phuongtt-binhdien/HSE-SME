@@ -9,10 +9,10 @@
     "cap:sync": "next build && cap sync",
     "cap:android": "next build && cap sync android && cap open android",
     "cap:ios": "next build && cap sync ios && cap open ios",
-    "e2e": "node tests/e2e/run.mjs",
+    "e2e": "node tests/e2e/run.mjs && node tests/e2e/live.mjs",
     "start": "next start",
     "build:standalone": "node scripts/build-standalone.mjs",
-    "test": "node --experimental-strip-types --no-warnings --test tests/gaussPlume.test.ts tests/lowSources.test.ts tests/plantSim.test.ts tests/wwtp.test.ts tests/hseCredits.test.ts tests/vietqr.test.ts tests/ghg.test.ts tests/dcs.test.ts tests/gas.test.ts tests/fees.test.ts tests/epr.test.ts tests/ambient.test.ts tests/docs.test.ts tests/airTreatment.test.ts tests/production.test.ts tests/site.test.ts tests/bvmt.test.ts tests/ktmt.test.ts tests/ghgVerify.test.ts tests/collect.test.ts tests/storage.test.ts",
+    "test": "node --experimental-strip-types --no-warnings --test tests/gaussPlume.test.ts tests/lowSources.test.ts tests/plantSim.test.ts tests/wwtp.test.ts tests/hseCredits.test.ts tests/vietqr.test.ts tests/ghg.test.ts tests/dcs.test.ts tests/gas.test.ts tests/fees.test.ts tests/epr.test.ts tests/ambient.test.ts tests/docs.test.ts tests/airTreatment.test.ts tests/production.test.ts tests/site.test.ts tests/bvmt.test.ts tests/ktmt.test.ts tests/ghgVerify.test.ts tests/collect.test.ts tests/storage.test.ts tests/fieldOps.test.ts tests/fieldRules.test.ts",
     "model:plant": "node --experimental-strip-types --no-warnings scripts/plant-dispersion.ts"
   },
   "dependencies": {
